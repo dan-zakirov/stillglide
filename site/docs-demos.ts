@@ -14,7 +14,7 @@ const existing = {
   'panzoom-pins': { name: 'panzoom', anchor: '#floor-plan', api: 'plugins' },
 } as const;
 
-const instructions: Record<Demo['slug'], string> = {
+const instructions: Record<Exclude<Demo['slug'], 'carousel-cards'>, string> = {
   photos: 'Open the single image, or browse either gallery with arrow keys, swipes, and thumbnails. Try opening the first gallery from its cover or jump straight to the second frame.',
   gestures: 'Choose settings before opening any photograph. Swipe up or down at fit scale, then pinch to zoom and drag to pan. Set the slideshow to start on opening, or move its progress indicator from the toolbar to the active slide.',
   dialogs: 'Open the inline form and type a note. Open and close the photography note to return to the form. Open a copy to edit a separate draft, or load a filtered HTML fragment.',
@@ -27,6 +27,16 @@ const instructions: Record<Demo['slug'], string> = {
   'panzoom-pins': 'Choose a pin to read its room details, then rotate or scale the plan and select it again.',
   composition: 'Swipe the carousel and select a photo to open it. Zoom in or move to another photo, then close the viewer to return to that slide in the carousel.',
 };
+
+const cardExamples = [
+  { id: 'vacancies', title: 'Vacancy cards', kind: 'jobs', instruction: 'Swipe or use the controls to browse a list of example vacancies. The track groups cards as the available width changes.' },
+  { id: 'route-cards', title: 'Trail cards', kind: 'routes', instruction: 'Browse one card at a time. Each uses a photograph, a short description, and route details.' },
+  { id: 'photo-series', title: 'Photo series', kind: 'photos', instruction: 'Browse a centered photograph with a caption. The neighboring frames stay in view and the sequence loops.' },
+] as const;
+
+function cardExample(kind: string): string {
+  return `<div class="card-carousel-example"><div data-card-carousel="${kind}"></div></div>`;
+}
 
 const carouselSections: Partial<Record<Demo['slug'], {
   preview: string;
@@ -70,19 +80,24 @@ function frame(slug: Demo['slug']): (typeof existing)[keyof typeof existing] | u
 
 export function demoPage(demo: Demo, url: LinkTo, asset: LinkTo): Page {
   const sample = frame(demo.slug);
-  const api = sample?.api ?? (demo.slug === 'history' ? 'hash' : demo.slug === 'gestures' ? 'toolbar' : demo.slug === 'composition' ? 'methods-slideTo' : 'startIndex');
+  const api = sample?.api ?? (demo.slug === 'carousel-cards' ? 'slidesPerPage' : demo.slug === 'history' ? 'hash' : demo.slug === 'gestures' ? 'toolbar' : demo.slug === 'composition' ? 'methods-slideTo' : 'startIndex');
   const src = sample ? asset(`examples/${sample.name}.html${sample.anchor}`) : '';
   const sampleName = sample?.name === 'media' ? 'media' : sample?.name === 'panzoom' ? 'Panzoom' : 'Carousel';
   const carousel = carouselSections[demo.slug];
+  const examples = demo.slug === 'carousel-cards' ? cardExamples.map(example => ({
+    id: example.id, title: example.title, html: `<p>${example.instruction}</p>${cardExample(example.kind)}`,
+  })) : [
+    { id: 'preview', title: carousel?.preview ?? 'Try it', html: `<p>${instructions[demo.slug]}</p><div id="live-example"></div>
+      ${sample ? `<p><a href="${src}">Open the full ${sampleName} examples</a></p>` : ''}` },
+    ...(carousel?.examples.map(example => ({
+      id: example.id, title: example.title, html: `<p>${example.instruction}</p>${carouselExample(example.slug)}`,
+    })) ?? []),
+  ];
   return {
     title: demo.title,
     description: demo.description,
     sections: [
-      { id: 'preview', title: carousel?.preview ?? 'Try it', html: `<p>${instructions[demo.slug]}</p><div id="live-example"></div>
-        ${sample ? `<p><a href="${src}">Open the full ${sampleName} examples</a></p>` : ''}` },
-      ...(carousel?.examples.map(example => ({
-        id: example.id, title: example.title, html: `<p>${example.instruction}</p>${carouselExample(example.slug)}`,
-      })) ?? []),
+      ...examples,
       { id: 'source', title: 'Source files', html: `<details class="source" data-demo-source><summary>${siteIcon('chevron')} View and download source</summary><div class="source-body" aria-live="polite"></div></details>` },
       { id: 'settings', title: 'Related settings', html: `<p><a href="${url(`api/${demo.module}/#${api}`)}">API and settings</a> · <a href="${url(`guide/${demo.module}/`)}">Module guide</a></p><p>Scenarios ${demo.ids}</p>` },
     ],
@@ -90,19 +105,30 @@ export function demoPage(demo: Demo, url: LinkTo, asset: LinkTo): Page {
 }
 
 const sources = [
-  { path: 'site/docs-live.ts', read: () => import('./docs-live.ts?raw') },
   { path: 'site/docs-icons.ts', read: () => import('./docs-icons.ts?raw') },
   { path: 'site/site.css', read: () => import('./site.css?raw') },
   { path: 'site/docs-carousel.css', read: () => import('./docs-carousel.css?raw') },
 ];
 
 function bootstrap(demo: Demo): string {
+  const cards = demo.slug === 'carousel-cards';
   const extras = carouselSections[demo.slug]?.examples.map(example => `
       <section id="${example.id}">
         <h2>${example.title}</h2>
         <p>${example.instruction}</p>
         ${carouselExample(example.slug)}
       </section>`).join('') ?? '';
+  const preview = cards ? cardExamples.map(example => `
+      <section id="${example.id}"><h2>${example.title}</h2><p>${example.instruction}</p>${cardExample(example.kind)}</section>`).join('') : `
+      <div id="live-example"></div>${extras}`;
+  const startup = cards ? `
+      import { mountCardCarousels } from './docs-card-carousels.ts';
+      mountCardCarousels(document, './');` : `
+      import { mountDemo } from './docs-live.ts';
+      mountDemo(document.getElementById('live-example'), ${JSON.stringify(demo.slug)}, './');
+      for (const root of document.querySelectorAll('[data-carousel-example]')) {
+        mountDemo(root, root.dataset.carouselExample, './');
+      }`;
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -113,15 +139,9 @@ function bootstrap(demo: Demo): string {
   </head>
   <body>
     <main class="shell">
-      <h1>${demo.title}</h1>
-      <div id="live-example"></div>${extras}
+      <h1>${demo.title}</h1>${preview}
     </main>
-    <script type="module">
-      import { mountDemo } from './docs-live.ts';
-      mountDemo(document.getElementById('live-example'), ${JSON.stringify(demo.slug)}, './');
-      for (const root of document.querySelectorAll('[data-carousel-example]')) {
-        mountDemo(root, root.dataset.carouselExample, './');
-      }
+    <script type="module">${startup}
     </script>
   </body>
 </html>`;
@@ -154,8 +174,11 @@ export async function activateDemo(demo: Demo, assetBase: string): Promise<void>
     loading = true;
     content.textContent = 'Loading source…';
     try {
+      const liveSource = demo.slug === 'carousel-cards'
+        ? { path: 'site/docs-card-carousels.ts', read: () => import('./docs-card-carousels.ts?raw') }
+        : { path: 'site/docs-live.ts', read: () => import('./docs-live.ts?raw') };
       const entries = [
-        ...await Promise.all(sources.map(async file => ({ path: file.path, source: (await file.read()).default }))),
+        ...await Promise.all([liveSource, ...sources].map(async file => ({ path: file.path, source: (await file.read()).default }))),
         { path: 'index.html', source: bootstrap(demo) },
       ];
       content.innerHTML = `<p>Save the files in one directory. Copy <code>photographs/</code> and <code>media/</code> from the root of the static Stillglide build into a <code>public/</code> folder in that directory. Place the local package archive next to <code>index.html</code> and run:</p>

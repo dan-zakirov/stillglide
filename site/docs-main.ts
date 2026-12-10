@@ -175,6 +175,13 @@ enableAccordions();
 if (route === 'integrations') enableIntegrations();
 highlightCode();
 if (activeDemo) void activateDemo(activeDemo, base);
+const cardCarousels = document.querySelectorAll<HTMLElement>('[data-card-carousel]');
+if (cardCarousels.length) {
+  void import('./docs-card-carousels').then(({ mountCardCarousels }) => mountCardCarousels(document, base)).catch(error => {
+    for (const carousel of cardCarousels) carousel.textContent = 'This example could not load. Reload the page to try again.';
+    console.error(error);
+  });
+}
 const guidePreview = document.querySelector<HTMLElement>('[data-guide-demo]');
 const guideDemo = demos.find(demo => demo.slug === guidePreview?.dataset.guideDemo);
 if (guidePreview && guideDemo) {

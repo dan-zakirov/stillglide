@@ -14,6 +14,7 @@ const galleryCovers: Partial<Record<Demo['slug'], readonly string[]>> = {
   media: ['still-water'],
   history: ['first-light'],
   'carousel-layout': ['last-light', 'low-cloud', 'first-light'],
+  'carousel-cards': ['still-water', 'last-light'],
   'carousel-data': ['still-water', 'last-light', 'low-cloud'],
   'carousel-motion': ['low-cloud', 'first-light'],
   composition: ['first-light', 'still-water'],

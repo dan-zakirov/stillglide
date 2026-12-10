@@ -1,10 +1,11 @@
 import {
-  AppWindow, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy,
+  AppWindow, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy,
   Download, GalleryHorizontalEnd, Maximize, RotateCcw, Scan, ZoomIn, ZoomOut, createElement,
 } from 'lucide';
 
 const icons = {
   mark: Scan,
+  'arrow-left': ArrowLeft,
   'arrow-right': ArrowRight,
   'arrow-up-right': ArrowUpRight,
   chevron: ChevronDown,

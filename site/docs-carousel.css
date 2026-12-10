@@ -81,3 +81,158 @@
   border-radius: 5px;
   object-fit: cover;
 }
+
+.card-carousel-example {
+  container: card-carousel / inline-size;
+  min-inline-size: 0;
+  padding: clamp(10px, 2%, 16px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--fog);
+}
+
+.card-carousel-demo.air-carousel {
+  --air-carousel-gap: 12px;
+  --air-carousel-control-size: 44px;
+  --air-carousel-control-color: var(--ink);
+  --air-carousel-control-surface: #fff;
+  --air-carousel-control-hover: var(--mist);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 8px;
+}
+
+.card-carousel-demo.card-carousel-jobs { --air-carousel-slide-size: 84%; }
+.card-carousel-demo.card-carousel-routes { --air-carousel-slide-size: 85%; }
+.card-carousel-demo.card-carousel-photos { --air-carousel-slide-size: 70%; }
+
+@container card-carousel (min-width: 34rem) {
+  .card-carousel-demo.card-carousel-jobs { --air-carousel-slide-size: calc((100% - 58px) / 2); }
+  .card-carousel-demo.card-carousel-routes { --air-carousel-slide-size: 60%; }
+}
+
+@container card-carousel (min-width: 44rem) {
+  .card-carousel-demo.card-carousel-jobs { --air-carousel-slide-size: calc((100% - 88px) / 3); }
+  .card-carousel-demo.card-carousel-routes { --air-carousel-slide-size: 45%; }
+  .card-carousel-demo.card-carousel-photos { --air-carousel-slide-size: 64%; }
+}
+
+.card-carousel-demo > .air-carousel__viewport { grid-area: 1 / 1 / 2 / -1; }
+
+.card-carousel-demo .air-carousel__track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  block-size: auto;
+}
+
+/* Translations separate the slides visually while the grid shares their natural height. */
+.card-carousel-demo .air-carousel__slide {
+  position: relative;
+  grid-area: 1 / 1;
+}
+
+.card-carousel-demo :is(.demo-job-card, .demo-route-card, .demo-photo-card) {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.card-carousel-demo :is(.demo-job-card, .demo-route-copy) {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: clamp(12px, 3cqi, 22px);
+}
+
+.card-carousel-demo :is(.demo-job-card, .demo-route-copy) h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.card-carousel-demo :is(.demo-job-card, .demo-route-copy) p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.card-carousel-demo .demo-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-carousel-demo .demo-card-meta > li {
+  margin: 0;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+.card-carousel-demo :is(.demo-route-card, .demo-photo-card) > img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 13px 13px 0 0;
+  background: var(--mist);
+  object-fit: cover;
+}
+
+.card-carousel-demo .demo-route-card > img { aspect-ratio: 16 / 9; }
+.card-carousel-demo .demo-route-copy .demo-route-meta { font-size: .75rem; }
+.card-carousel-demo .demo-photo-card > figcaption {
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+.card-carousel-demo > .air-carousel__navigation {
+  grid-area: 2 / 2;
+  gap: 8px;
+  margin: 0;
+}
+
+.card-carousel-demo > .air-carousel__navigation button { border: 1px solid var(--line); }
+.card-carousel-demo > .air-carousel__navigation svg { inline-size: 18px; block-size: 18px; }
+
+.card-carousel-demo > .air-carousel__dots {
+  grid-area: 2 / 1;
+  min-inline-size: 0;
+  justify-content: flex-start;
+}
+
+.card-carousel-demo > .air-carousel__dots button {
+  flex: 0 1 24px;
+  min-inline-size: 0;
+  block-size: 44px;
+  border-radius: 6px;
+}
+
+.card-carousel-demo > .air-carousel__dots i {
+  inline-size: min(10px, 100%);
+  block-size: 2px;
+  border-radius: 999px;
+}
+
+.card-carousel-demo > .air-carousel__dots button:is(:hover, [aria-current="true"]) i { opacity: 1; }
+.card-carousel-demo > .air-carousel__dots [aria-current="true"] i {
+  inline-size: min(16px, 100%);
+  block-size: 4px;
+}
+
+.card-carousel-demo > :is(.air-carousel__navigation, .air-carousel__dots) button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}

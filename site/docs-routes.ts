@@ -13,6 +13,7 @@ export const demos = [
   { slug: 'media', module: 'lightbox', title: 'Maps, video & documents', description: 'Try local film, PDF, and iframe content alongside external providers.', ids: 'L08–L09, L12' },
   { slug: 'history', module: 'lightbox', title: 'Shareable gallery state', description: 'Follow a link to a frame, then use browser history to move through a gallery.', ids: 'L16, L18–L19, X04' },
   { slug: 'carousel-layout', module: 'carousel', title: 'Track layouts', description: 'Compare responsive cards, centered slides, and horizontal, vertical, or right-to-left tracks.', ids: 'C01–C05' },
+  { slug: 'carousel-cards', module: 'carousel', title: 'Card carousels', description: 'Browse job listings, trail cards with photos, and a centered photo series.', ids: 'C02, C04–C05' },
   { slug: 'carousel-data', module: 'carousel', title: 'Slides, autoplay & sync', description: 'Jump through virtual slides, start autoplay, and browse one photo collection from two synchronized tracks.', ids: 'C06–C07, C09–C11' },
   { slug: 'carousel-motion', module: 'carousel', title: 'Transitions & progress', description: 'Switch effects and see how a transition follows its progress.', ids: 'C02, C08, C11' },
   { slug: 'panzoom-photo', module: 'panzoom', title: 'An image up close', description: 'Scale and move a landscape with pinch, drag, the pointer, or buttons.', ids: 'P01–P06, P08' },
