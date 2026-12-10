@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Three TypeScript modules for lightboxes, touch carousels, and interactive zoom. Try Stillglide in your browser." />
+    <title>Stillglide · Lightbox, Carousel &amp; Panzoom</title>
+    <script type="module" src="/site/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-row">
+        <a class="wordmark" href="./">
+          <span data-site-icon="mark" data-icon-size="23" aria-hidden="true"></span>
+          Stillglide
+        </a>
+        <nav class="site-nav wide-nav" aria-label="Primary">
+          <a href="./v/0.1.0/">Documentation</a>
+          <a href="./v/0.1.0/demos/">Examples</a>
+          <a class="version-link" href="./versions/" data-release>0.1.0</a>
+        </nav>
+        <details class="mobile-nav" data-site-menu>
+          <summary>Menu <span data-site-icon="chevron" aria-hidden="true"></span></summary>
+          <nav aria-label="Primary">
+            <a href="./v/0.1.0/">Documentation</a>
+            <a href="./v/0.1.0/demos/">Examples</a>
+            <a href="./changelog/">Changelog</a>
+            <a href="./versions/" data-release>0.1.0</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main class="shell" id="main">
+      <div class="intro">
+        <h1>Give media room to move.</h1>
+        <p>Lightboxes, carousels, and zoomable surfaces for the web.</p>
+        <div class="site-actions">
+          <a class="site-button primary-button" href="./v/0.1.0/start/">Quick start <span data-site-icon="arrow-right" aria-hidden="true"></span></a>
+          <a class="plain-link" href="#showcase">Try the demos</a>
+        </div>
+      </div>
+
+      <div class="examples" id="examples">
+        <section aria-labelledby="single-title">
+          <h2 id="single-title">Single image</h2>
+          <div class="photo-grid photo-grid-single" id="single-example">
+            <a class="photo" href="./photographs/first-light.webp" data-air-lightbox data-air-caption="First light">
+              <img src="./photographs/first-light-small.webp" width="420" height="279" alt="Dawn on the pale rock of an alpine ridge" />
+              <span class="photo-open" data-site-icon="expand" aria-hidden="true"></span>
+            </a>
+          </div>
+        </section>
+        <section aria-labelledby="gallery-title">
+          <h2 id="gallery-title">Image gallery</h2>
+          <div class="photo-grid photo-grid-group" id="gallery-example">
+            <a class="photo" href="./photographs/still-water.webp" data-air-lightbox="alpine" data-air-caption="Still water">
+              <img src="./photographs/still-water-small.webp" width="420" height="279" alt="Evergreens reflected in a quiet mountain lake" />
+              <span class="photo-open" data-site-icon="expand" aria-hidden="true"></span>
+            </a>
+            <a class="photo" href="./photographs/low-cloud.webp" data-air-lightbox="alpine" data-air-caption="Low cloud">
+              <img src="./photographs/low-cloud-small.webp" width="420" height="279" alt="Bands of forest fading into mountain mist" />
+              <span class="photo-open" data-site-icon="expand" aria-hidden="true"></span>
+            </a>
+            <a class="photo" href="./photographs/last-light.webp" data-air-lightbox="alpine" data-air-caption="Last light">
+              <img src="./photographs/last-light-small.webp" width="420" height="279" alt="Golden meadow below a dark mountain range" />
+              <span class="photo-open" data-site-icon="expand" aria-hidden="true"></span>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <form class="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">Viewer settings</h2>
+        <div class="settings-fields">
+          <div class="select-setting">
+            <label for="thumbnails-setting">Thumbnails</label>
+            <select id="thumbnails-setting" name="thumbnails">
+              <option value="filmstrip">Filmstrip</option>
+              <option value="classic">Classic</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div class="select-setting">
+            <label for="slide-effect-setting">Slide effect</label>
+            <select id="slide-effect-setting" name="slideTransition">
+              <option value="slide">Slide</option>
+              <option value="fade">Fade</option>
+              <option value="crossfade">Crossfade</option>
+              <option value="classic">Classic</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+          <div class="select-setting">
+            <label for="open-effect-setting">Open and close</label>
+            <select id="open-effect-setting" name="transition">
+              <option value="zoom">From thumbnail</option>
+              <option value="fade">Fade</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+          <label class="site-checkbox"><span class="site-checkbox-control"><input name="toolbar" type="checkbox" checked /><span data-site-icon="check" data-icon-size="15" aria-hidden="true"></span></span> Toolbar</label>
+        </div>
+      </form>
+
+      <details class="source" id="source">
+        <summary><span data-site-icon="chevron" aria-hidden="true"></span> View example source</summary>
+        <div class="source-body">
+          <div class="source-header"><h2>HTML</h2><button class="copy-code" type="button" data-copy="html-source">Copy</button></div>
+          <pre><code id="html-source"></code></pre>
+          <div class="source-header"><h2>TypeScript</h2><button class="copy-code" type="button" data-copy="ts-source">Copy</button></div>
+          <pre><code id="ts-source"></code></pre>
+        </div>
+      </details>
+
+      <section class="home-showcase" id="showcase" aria-labelledby="showcase-title">
+        <div class="showcase-heading">
+          <h2 id="showcase-title">Play with the examples.</h2>
+          <a class="plain-link" href="./v/0.1.0/demos/">All examples <span data-site-icon="arrow-up-right" aria-hidden="true"></span></a>
+        </div>
+        <div class="showcase-grid">
+          <article class="showcase-card" aria-labelledby="showcase-track-title">
+            <header>
+              <h3 id="showcase-track-title">A gallery on a track</h3>
+              <p>Swipe through the ridge and open a photo to see it full size.</p>
+            </header>
+            <div class="showcase-track" data-showcase-track aria-label="Alpine photographs">
+              <a class="showcase-photo" href="./photographs/first-light.webp" data-caption="First light">
+                <img src="./photographs/first-light.webp" width="900" height="600" alt="Dawn on the pale rock of an alpine ridge" loading="lazy" />
+                <span class="photo-open" data-site-icon="expand" aria-hidden="true"></span>
+              </a>
+              <a class="showcase-photo" href="./photographs/still-water.webp" data-caption="Still water">
+                <img src="./photographs/still-water.webp" width="900" height="600" alt="Evergreens reflected in a quiet mountain lake" loading="lazy" />
+                <span class="photo-open" data-site-icon="expand" aria-hidden="true"></span>
+              </a>
+              <a class="showcase-photo" href="./photographs/low-cloud.webp" data-caption="Low cloud">
+                <img src="./photographs/low-cloud.webp" width="900" height="600" alt="Bands of forest fading into mountain mist" loading="lazy" />
+                <span class="photo-open" data-site-icon="expand" aria-hidden="true"></span>
+              </a>
+              <a class="showcase-photo" href="./photographs/last-light.webp" data-caption="Last light">
+                <img src="./photographs/last-light.webp" width="900" height="600" alt="Golden meadow below a dark mountain range" loading="lazy" />
+                <span class="photo-open" data-site-icon="expand" aria-hidden="true"></span>
+              </a>
+            </div>
+            <div class="showcase-strip">
+              <p class="showcase-status" data-showcase-status aria-live="polite">First light · 1 of 4</p>
+              <div class="showcase-controls" role="group" aria-label="Carousel controls">
+                <button type="button" class="showcase-control" data-showcase-prev aria-label="Previous photo"><span data-site-icon="chevron-left" aria-hidden="true"></span></button>
+                <button type="button" class="showcase-control" data-showcase-next aria-label="Next photo"><span data-site-icon="chevron-right" aria-hidden="true"></span></button>
+              </div>
+            </div>
+            <a class="showcase-link" href="./v/0.1.0/demos/composition/">Carousel and Lightbox example <span data-site-icon="arrow-up-right" aria-hidden="true"></span></a>
+          </article>
+          <article class="showcase-card" aria-labelledby="showcase-zoom-title">
+            <header>
+              <h3 id="showcase-zoom-title">A closer look</h3>
+              <p>Zoom in, then drag to explore the landscape.</p>
+            </header>
+            <figure class="showcase-zoom" data-showcase-zoom aria-label="Zoomable mountain meadow">
+              <img src="./photographs/last-light.webp" width="900" height="600" alt="Golden grasses below the shadowed ridgeline at sunset" loading="lazy" />
+            </figure>
+            <div class="showcase-strip">
+              <output class="showcase-status" data-showcase-scale aria-label="Zoom scale" aria-live="off">100%</output>
+              <div class="showcase-controls" role="group" aria-label="Zoom controls">
+                <button type="button" class="showcase-control" data-showcase-action="zoomOut" aria-label="Zoom out" aria-disabled="true"><span data-site-icon="zoom-out" aria-hidden="true"></span></button>
+                <button type="button" class="showcase-control" data-showcase-action="zoomIn" aria-label="Zoom in"><span data-site-icon="panzoom" aria-hidden="true"></span></button>
+                <button type="button" class="showcase-control" data-showcase-action="reset" aria-label="Reset zoom"><span data-site-icon="reset" aria-hidden="true"></span></button>
+              </div>
+            </div>
+            <a class="showcase-link" href="./v/0.1.0/demos/panzoom-photo/">Panzoom example <span data-site-icon="arrow-up-right" aria-hidden="true"></span></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="home-modules" aria-labelledby="module-title">
+        <h2 id="module-title">Three modules. One toolkit.</h2>
+        <div class="module-grid">
+          <a class="module-card" href="./v/0.1.0/guide/lightbox/">
+            <span data-site-icon="lightbox" data-icon-size="24" aria-hidden="true"></span>
+            <h3>Lightbox <span data-site-icon="arrow-up-right" aria-hidden="true"></span></h3>
+            <p>View photos, film, and documents in a focused layer.</p>
+          </a>
+          <a class="module-card" href="./v/0.1.0/guide/carousel/">
+            <span data-site-icon="carousel" data-icon-size="24" aria-hidden="true"></span>
+            <h3>Carousel <span data-site-icon="arrow-up-right" aria-hidden="true"></span></h3>
+            <p>Arrange swipeable tracks for cards and media.</p>
+          </a>
+          <a class="module-card" href="./v/0.1.0/guide/panzoom/">
+            <span data-site-icon="panzoom" data-icon-size="24" aria-hidden="true"></span>
+            <h3>Panzoom <span data-site-icon="arrow-up-right" aria-hidden="true"></span></h3>
+            <p>Move closer to a photograph or an HTML surface.</p>
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer shell">
+      <a class="footer-brand" href="./">Stillglide</a>
+      <nav aria-label="Resources">
+        <a href="./changelog/">Changelog</a>
+        <a href="./versions/">Versions</a>
+        <a href="./licenses/">Licenses</a>
+      </nav>
+    </footer>
+  </body>
+</html>

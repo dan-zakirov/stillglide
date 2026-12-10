@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Carousel examples · Stillglide</title>
+    <script type="module" src="/site/carousel-demo.ts"></script>
+    <style>
+      .carousel-examples { width: min(100% - 2rem, 69rem); margin-inline: auto; padding-block-end: 4rem; }
+      .carousel-header { display: flex; padding-block: 1.2rem; border-bottom: 1px solid #ccc9c2; }
+      .carousel-examples h1 { margin-block: 1.7rem 0.6rem; font-size: clamp(2.5rem, 7vw, 5rem); letter-spacing: -0.07em; line-height: 1; }
+      .carousel-examples h2 { font-size: clamp(1.6rem, 4vw, 2.45rem); letter-spacing: -0.045em; margin: 0; line-height: 1.1; }
+      .carousel-examples > p { max-inline-size: 41rem; }
+      .carousel-demo { margin-block-start: 2rem; }
+      .carousel-example-divider { margin-block-start: 3.75rem; padding-block-start: 1.5rem; border-top: 1px solid #ccc9c2; }
+      .carousel-toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: end; margin-block: 1rem; }
+      .carousel-toolbar label { display: grid; gap: 0.2rem; font-size: 0.875rem; }
+      .carousel-toolbar label:has(input[type="checkbox"]) { display: flex; flex-direction: row; align-items: center; min-block-size: 2.75rem; }
+      .carousel-toolbar select, .carousel-toolbar input[type="number"], .carousel-toolbar button {
+        min-block-size: 2.75rem; border: 1px solid #d5d5da; border-radius: 999px; padding-inline: 0.8rem;
+        background: transparent; color: inherit; font: inherit;
+      }
+      .carousel-toolbar input[type="number"] { inline-size: 5rem; }
+      .carousel-toolbar output { margin-inline-start: auto; align-self: center; font-variant-numeric: tabular-nums; }
+      .carousel-demo figure img { display: block; inline-size: 100%; aspect-ratio: 2.55; max-block-size: 43vh; object-fit: cover; background: #d7dddc; }
+      .carousel-demo figure figcaption { padding-block-start: 0.4rem; min-block-size: 2rem; }
+      #photo-carousel { --photo-height: clamp(12rem, 27vw, 23rem); display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; align-items: center; gap: .35rem; }
+      #photo-carousel > .air-carousel__viewport { grid-area: 1 / 1 / 2 / -1; }
+      #photo-carousel figure img { block-size: var(--photo-height); max-block-size: none; border-radius: 14px; }
+      #photo-carousel > .air-carousel__navigation {
+        position: absolute; z-index: 1; inset-inline: .75rem; inset-block-start: calc(var(--photo-height) / 2);
+        margin: 0; translate: 0 -50%; justify-content: space-between; pointer-events: none;
+      }
+      #photo-carousel > .air-carousel__navigation > button { --air-carousel-control-surface: #fffffff0; --air-carousel-control-hover: #fff; pointer-events: auto; }
+      #photo-carousel > .air-carousel__dots { grid-area: 2 / 2; align-self: center; }
+      #photo-carousel > .air-carousel__autoplay { grid-area: 2 / 3; justify-self: end; align-self: center; margin: 0; }
+      #photo-carousel > .air-carousel__thumbnails { grid-area: 3 / 1 / 4 / -1; width: min(100%, 29rem); margin-inline: auto; }
+      #photo-carousel > .air-carousel__progress { grid-area: 4 / 1 / 5 / -1; margin-block-start: 0.5rem; }
+      #layout-carousel { --air-carousel-gap: 12px; --air-carousel-slide-size: calc((100% - 24px) / 3); }
+      #layout-carousel[data-air-axis="y"] { --air-carousel-slide-size: 108px; --air-carousel-height: 348px; }
+      .carousel-note { display: grid; gap: 0.25rem; min-block-size: 6rem; padding: 1rem; border-radius: 0.25rem; background: #e7e5df; }
+      .carousel-note strong { font-size: 1.2rem; }
+      .carousel-note span { font-size: 0.875rem; color: #484b48; }
+      .carousel-note:nth-child(3n + 2) { background: #e0e8e4; }
+      .carousel-note:nth-child(3n) { background: #ebe2d5; }
+      #data-carousel { --air-carousel-gap: 12px; --air-carousel-slide-size: calc((100% - 12px) / 2); }
+      #data-carousel article { padding: 1rem; background: #e7e5df; border-radius: 0.25rem; }
+      #data-carousel article img { display: block; inline-size: 100%; aspect-ratio: 2; object-fit: cover; margin-block-end: 0.5rem; }
+      :where(.carousel-examples a, .carousel-examples button, .carousel-examples input, .carousel-examples select, .air-carousel):focus-visible {
+        outline: 2px solid #285a55; outline-offset: 3px;
+      }
+      .carousel-examples :is(input, select):focus-visible { outline-offset: -2px; }
+      @media (max-width: 39rem) {
+        #layout-carousel[data-air-axis="x"], #data-carousel { --air-carousel-slide-size: 100%; }
+        .carousel-demo figure img { aspect-ratio: 1.35; }
+        .carousel-toolbar output { margin-inline-start: 0; }
+        #layout-carousel[data-air-axis="x"] .carousel-note { min-block-size: 5rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="carousel-examples">
+      <header class="carousel-header"><a href="../">Stillglide</a></header>
+      <h1>AirCarousel</h1>
+      <p>Scroll through the alpine photographs, then change how the track groups, moves and loads its slides.</p>
+
+      <section class="carousel-demo" aria-labelledby="photographs-title">
+        <h2 id="photographs-title">Alpine photographs</h2>
+        <div class="carousel-toolbar">
+          <label>Transition
+            <select id="transition"><option>slide</option><option>fade</option><option>crossfade</option><option>classic</option><option>none</option><option>custom</option></select>
+          </label>
+          <label>Thumbnails
+            <select id="thumbs"><option>modern</option><option>classic</option><option>off</option></select>
+          </label>
+          <label><input id="loop" type="checkbox" checked /> Loop</label>
+          <output id="photos-page" aria-live="polite"></output>
+        </div>
+        <div id="photo-carousel" aria-label="Alpine photographs">
+          <figure data-thumb-src="../photographs/still-water-small.webp">
+            <a href="../photographs/still-water.webp" data-air-lightbox="carousel-photos"><img src="../photographs/still-water.webp" alt="Mountain slopes reflected in an alpine lake" /></a>
+            <figcaption>Still water</figcaption>
+          </figure>
+          <figure data-thumb-src="../photographs/first-light-small.webp">
+            <a href="../photographs/first-light.webp" data-air-lightbox="carousel-photos"><img data-lazy-src="../photographs/first-light.webp" alt="First daylight over green mountain slopes" /></a>
+            <figcaption>First light</figcaption>
+          </figure>
+          <figure data-thumb-src="../photographs/low-cloud-small.webp">
+            <a href="../photographs/low-cloud.webp" data-air-lightbox="carousel-photos"><img data-lazy-src="../photographs/low-cloud.webp" alt="Cloud drifting below an alpine ridge" /></a>
+            <figcaption>Low cloud</figcaption>
+          </figure>
+          <figure data-thumb-src="../photographs/last-light-small.webp">
+            <a href="../photographs/last-light.webp" data-air-lightbox="carousel-photos"><img data-lazy-src="../photographs/last-light.webp" alt="Last light across the mountains and water" /></a>
+            <figcaption>Last light</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="carousel-example-divider" aria-labelledby="layout-title">
+        <h2 id="layout-title">Track layout</h2>
+        <div class="carousel-toolbar">
+          <label>Direction
+            <select id="direction"><option value="ltr">Horizontal</option><option value="rtl">Right to left</option><option value="y">Vertical</option></select>
+          </label>
+          <label>Grouping
+            <select id="grouping"><option value="auto">Fit to width</option><option value="1">One per page</option><option value="2">Two per page</option></select>
+          </label>
+          <label><input id="free" type="checkbox" /> Free scroll</label>
+          <label><input id="adaptive" type="checkbox" /> Adaptive height</label>
+          <output id="layout-page" aria-live="polite"></output>
+        </div>
+        <div id="layout-carousel" aria-label="Trail stages">
+          <article class="carousel-note"><strong>Lakeshore</strong><span>Follow the waterline from the village.</span></article>
+          <article class="carousel-note"><strong>Birch grove</strong><span>The path climbs behind the boathouse.</span></article>
+          <article class="carousel-note"><strong>Old jetty</strong><span>Look across the lake toward the nearest ridge.</span></article>
+          <article class="carousel-note"><strong>Stone bridge</strong><span>Cross the stream upstream of the falls.</span></article>
+          <article class="carousel-note"><strong>High meadow</strong><span>The exposed slope opens above the tree line.</span></article>
+          <article class="carousel-note"><strong>North ridge</strong><span>Take the clockwise fork at the marker.</span></article>
+          <article class="carousel-note"><strong>Viewpoint</strong><span>The trail ends at the far side of the ridge. Allow time for the return along the same route.</span></article>
+        </div>
+      </section>
+
+      <section class="carousel-example-divider" aria-labelledby="data-title">
+        <h2 id="data-title">Virtual slides</h2>
+        <div class="carousel-toolbar">
+          <label>Slide <input id="jump-index" type="number" min="1" value="36" /></label>
+          <button type="button" id="jump">Go to slide</button>
+          <button type="button" id="add-slide">Insert before current</button>
+          <button type="button" id="remove-slide">Remove current</button>
+          <output id="virtual-count" aria-live="polite"></output>
+        </div>
+        <div id="data-carousel" aria-label="Field observations"></div>
+      </section>
+    </main>
+  </body>
+</html>

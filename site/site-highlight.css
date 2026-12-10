@@ -1,0 +1,9 @@
+.hljs { color: #24262b; }
+.hljs-comment, .hljs-quote { color: #626671; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-section, .hljs-title { color: #25232a; font-weight: 650; }
+.hljs-string, .hljs-regexp, .hljs-template-tag, .hljs-template-variable { color: #694635; }
+.hljs-number, .hljs-literal, .hljs-meta { color: #554339; font-variant-numeric: tabular-nums; }
+.hljs-name, .hljs-built_in, .hljs-variable, .hljs-property { color: #393c46; }
+.hljs-attr, .hljs-attribute, .hljs-symbol, .hljs-selector-class { color: #414550; font-weight: 550; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 650; }

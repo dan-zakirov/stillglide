@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Media examples · Stillglide</title>
+    <script type="module" src="/site/media-demo.ts"></script>
+  </head>
+  <body>
+    <main class="shell media-examples">
+      <a href="../">Stillglide</a>
+      <h1>Media examples</h1>
+      <div class="media-links">
+        <a href="#notes" data-air-lightbox data-air-type="inline">Open inline form</a>
+        <a href="../media/field-notes.html" data-air-lightbox data-air-type="ajax" data-air-filter="#lake-note">Load HTML</a>
+        <a href="../media/field-notes.html" data-air-lightbox data-air-type="iframe" data-air-width="680" data-air-title="Alpine field notes">Open local iframe</a>
+        <a href="../media/field-notes.html" data-air-lightbox data-air-type="iframe" data-air-width="680" data-air-height="360" data-air-preload="false" data-air-title="Alpine field notes">Show iframe immediately</a>
+        <a href="data:text/html;charset=utf-8,%3C!doctype%20html%3E%3Ctitle%3ETrail%20note%3C/title%3E%3Ch1%3EAfter%20the%20rain%3C/h1%3E%3Cp%3EThe%20lakeside%20trail%20is%20still%20damp.%3C/p%3E" data-air-lightbox data-air-sandbox="" data-air-title="Trail note">Open generated iframe</a>
+        <a href="../media/field-notes.pdf" data-air-lightbox data-air-title="Alpine field notes PDF">Open PDF</a>
+        <a href="../media/lake-study.mp4" data-air-lightbox data-air-poster="../photographs/still-water.webp">Play local video</a>
+        <a href="../media/ambient-study.mp3" data-air-lightbox data-air-thumb="../photographs/still-water.webp">Play ambient audio</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=K%C3%B6nigssee%2C+Germany" data-air-lightbox data-air-title="Map of Königssee" data-air-caption="Königssee, Germany">Open map</a>
+        <a href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" data-air-lightbox data-air-title="Big Buck Bunny on YouTube">Open YouTube</a>
+        <a href="https://player.vimeo.com/video/582518956?dnt=1&amp;muted=1" data-air-lightbox data-air-title="Longboard Family on Vimeo">Open Vimeo</a>
+      </div>
+      <h2>Mixed gallery</h2>
+      <div class="media-links">
+        <a href="../photographs/still-water.webp" data-air-lightbox="mixed" data-air-slug="field-series" data-air-caption="Still water">Photograph</a>
+        <a href="../media/lake-study.mp4" data-air-lightbox="mixed" data-air-caption="Lake study" data-air-poster="../photographs/still-water.webp">Video</a>
+        <a href="../media/field-notes.pdf" data-air-lightbox="mixed" data-air-caption="Field notes">PDF</a>
+        <a href="#notes" data-air-lightbox="mixed" data-air-caption="Observation form">Form</a>
+      </div>
+      <section id="notes" hidden>
+        <h2>Record an observation</h2>
+        <p>Describe a detail you noticed in the photograph.</p>
+        <label>Observation <input type="text" name="observation" /></label>
+        <button id="open-nested" type="button">Open photography note</button>
+      </section>
+    </main>
+  </body>
+</html>

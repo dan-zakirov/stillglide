@@ -1,0 +1,63 @@
+{
+  "name": "stillglide",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A TypeScript lightbox, carousel, and panzoom library for the web.",
+  "main": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "files": [
+    "dist/esm",
+    "dist/browser",
+    "dist/*.css",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js"
+    },
+    "./lightbox": {
+      "types": "./dist/esm/lightbox.d.ts",
+      "import": "./dist/esm/lightbox.js"
+    },
+    "./carousel": {
+      "types": "./dist/esm/carousel.d.ts",
+      "import": "./dist/esm/carousel.js"
+    },
+    "./panzoom": {
+      "types": "./dist/esm/panzoom.d.ts",
+      "import": "./dist/esm/panzoom.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./lightbox.css": "./dist/lightbox.css",
+    "./carousel.css": "./dist/carousel.css",
+    "./panzoom.css": "./dist/panzoom.css",
+    "./browser": "./dist/browser/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:library": "tsc -p tsconfig.build.json && node scripts/build-library.mjs",
+    "preview": "vite preview",
+    "test": "playwright test",
+    "prepack": "npm run build:library",
+    "candidate": "node scripts/candidate.mjs",
+    "serve:candidate": "node scripts/serve-candidate.mjs",
+    "qa:browsers": "node scripts/browser-qa.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "highlight.js": "11.12.0",
+    "lucide": "1.89.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.2"
+  }
+}

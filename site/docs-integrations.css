@@ -1,0 +1,121 @@
+.integration-tabs, .integration-code { min-inline-size: 0; }
+.integration-tab-bar, .integration-tab-bar [role="tablist"] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.integration-tabs [role="tab"] {
+  appearance: none;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 6px 12px;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.integration-tabs [role="tab"]:hover { color: var(--ink); background: var(--mist); }
+.integration-tabs [role="tab"]:focus-visible,
+.integration-code [data-integration-copy]:focus-visible,
+.integration-code pre:focus-visible { outline-offset: -3px; }
+.integration-tabs [role="tabpanel"]:focus-visible { outline-offset: -2px; }
+.integration-platforms { margin-block-start: 16px; }
+.integration-platforms > .integration-tab-bar {
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--fog);
+}
+.integration-platforms > .integration-tab-bar [role="tablist"] { inline-size: 100%; }
+.integration-platforms > .integration-tab-bar [role="tab"] {
+  flex: 1 1 auto;
+  padding-inline: 16px;
+  border-radius: 11px;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.integration-platforms > .integration-tab-bar [aria-selected="true"] {
+  color: var(--accent);
+  background: var(--peach);
+}
+.integration-platforms > [role="tabpanel"] { margin-block-start: 16px; }
+.integration-platforms > [role="tabpanel"],
+.integration-platforms > [role="tabpanel"] > h3:first-child { scroll-margin-block-start: calc(var(--header) + 82px); }
+.integration-platforms > [role="tabpanel"] > h3 { margin-block-start: 0; }
+.integration-platforms [role="tabpanel"] > p:first-of-type { margin-block-start: 8px; }
+.integration-modules > .integration-tab-bar { border-block-end: 1px solid var(--line); }
+.integration-modules > .integration-tab-bar [role="tab"] {
+  position: relative;
+  border-radius: 8px 8px 0 0;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.integration-modules > .integration-tab-bar [aria-selected="true"] { color: var(--ink); }
+.integration-modules > .integration-tab-bar [aria-selected="true"]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.integration-modules > [role="tabpanel"] > p:first-child { margin-block: 12px; }
+.integration-code {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--fog);
+}
+.integration-code > .integration-tab-bar {
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-block-end: 1px solid var(--line);
+  background: white;
+}
+.integration-file-label, .integration-code > .integration-tab-bar [role="tab"] {
+  padding-inline: 8px;
+  border-radius: 8px;
+  font: .78rem/1.4 ui-monospace, Consolas, monospace;
+}
+.integration-file-label { color: var(--muted); }
+.integration-code > .integration-tab-bar [aria-selected="true"] {
+  color: var(--ink);
+  background: var(--mist);
+}
+.integration-code .copy-code { min-block-size: 44px; margin-inline-start: auto; font-size: .8rem; }
+.doc-content .integration-code pre { margin: 0; border-radius: 0; background: var(--fog); }
+.integration-command {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  padding-inline-end: 4px;
+}
+.doc-content #install:has(.integration-command) > h2 { font-size: clamp(1.55rem, 2.6vw, 2rem); }
+.integration-demo-link { margin-block: 10px 0; font-size: .9rem; }
+.integration-assets { margin-block-start: 12px; }
+.integration-assets summary { width: fit-content; padding: 4px 0; cursor: pointer; }
+.integration-assets > p, .integration-assets > ul { margin-block: 8px; }
+.integration-status {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 520px) {
+  .integration-platforms > [role="tabpanel"],
+  .integration-platforms > [role="tabpanel"] > h3:first-child { scroll-margin-block-start: calc(var(--header) + 132px); }
+  .integration-platforms > .integration-tab-bar [role="tablist"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    inline-size: 100%;
+  }
+  .integration-platforms > .integration-tab-bar [role="tab"] { padding-inline: 4px; }
+  .integration-code > .integration-tab-bar { padding-inline: 4px; }
+  .integration-code .copy-code { padding-inline: 7px; }
+}

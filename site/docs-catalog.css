@@ -1,0 +1,39 @@
+.catalog-card-preview { padding: 12px 12px 18px; }
+.catalog-card-preview h3, .catalog-card-preview p { margin-inline: 5px; }
+.catalog-cover {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: clamp(110px, 13vw, 164px);
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--mist);
+}
+.catalog-cover img { display: block; flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+.catalog-cover img:first-child { flex: 2; }
+.catalog-loupe {
+  position: absolute;
+  inset: auto 10px 10px auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: white;
+}
+.catalog-floor-plan { display: grid; grid: repeat(2, 1fr) / 2fr 1fr; gap: 3px; padding: 12px; }
+.catalog-floor-plan i { border: 1px solid var(--line); background: white; }
+.catalog-floor-plan i:first-child { grid-row: span 2; background: var(--peach); border-radius: 6px 0 0 6px; }
+.catalog-dialog { align-items: center; justify-content: center; }
+.catalog-dialog > span {
+  display: grid;
+  place-items: center;
+  width: 48%;
+  height: 64%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--peach);
+}
