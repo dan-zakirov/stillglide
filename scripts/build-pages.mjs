@@ -57,6 +57,15 @@ for (const [file, html] of pages) {
   const target = join(output, file);
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, html);
+  // Keep old patch links usable without indexing duplicate documentation.
+  if (file.startsWith('v/') || file.startsWith('ru/v/')) {
+    const previous = join(output, file.replace(`v/${version}/`, 'v/0.1.0/'));
+    const path = root + file.replace(/index\.html$/, '');
+    await mkdir(dirname(previous), { recursive: true });
+    await writeFile(previous, `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Stillglide</title><script>location.replace("${path}" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=${path}"></noscript><a href="${path}">Stillglide ${version}</a>`);
+  }
 }
 await writeFile(join(output, 'sitemap.xml'), [
   '<?xml version="1.0" encoding="UTF-8"?>',

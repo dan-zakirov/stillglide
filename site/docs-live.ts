@@ -391,7 +391,7 @@ function mountPanzoom(root: HTMLElement, slug: string, assetBase: string): void 
   const toolbar = { display: ['zoomIn', 'zoomOut', 'rotateCW', 'reset', 'toggleFS'], label: 'Panzoom controls' } as const;
   if (slug === 'panzoom-pins') {
     root.innerHTML = `<div class="inline-panzoom inline-plan" role="group" aria-label="Community library plan"></div>
-      <p class="floor-details" id="floor-details" aria-live="polite">Select a room to explore the ground floor.</p>`;
+      <p class="floor-details" id="floor-details" aria-live="polite">Tap the plan to zoom in or out. Select a room for details.</p>`;
     mountLibraryPlan(root.querySelector('.inline-plan')!, root.querySelector('#floor-details')!, assetBase + 'media/library-plan.svg');
     return;
   }

@@ -32,9 +32,15 @@ export function viewerChoices(href: LinkTo): Section {
 }
 
 export function quickStart(href: LinkTo): Page {
+  const photo = `<a href="large.webp" data-air-lightbox data-air-caption="A lake at dawn">
+  <img src="small.webp" alt="Evergreens reflected in a quiet lake">
+</a>`;
   const cdn = (host: string) => {
     const dist = `${host}/${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__}/dist`;
     return code(`<link rel="stylesheet" href="${dist}/style.css">
+
+${photo}
+
 <script type="module">
   import { AirLightbox } from '${dist}/browser/index.mjs';
   AirLightbox.bind(document);
@@ -42,27 +48,25 @@ export function quickStart(href: LinkTo): Page {
   };
   return {
     title: 'Quick start',
-    description: 'Bring one module into a page, then combine it with the others as the interface grows.',
+    description: 'Use npm with a bundler or add Stillglide directly to HTML via a CDN (jsDelivr or UNPKG).',
     sections: [
       { id: 'install', title: 'Install from npm', html: code(`npm install ${__STILLGLIDE_NAME__}`, 'bash') +
         '<p>Import the stylesheet for each module you use. Choose <code>stillglide/style.css</code> when you use all three.</p>' +
-        '<p><a href="#browser">Use a CDN without a bundler</a></p>' },
-      viewerChoices(href),
-      { id: 'first-gallery', title: 'Open your first photo', html: code(`<a href="large.webp" data-air-lightbox data-air-caption="A lake at dawn">
-  <img src="small.webp" alt="Evergreens reflected in a quiet lake">
-</a>`, 'xml') + code(`import { AirLightbox } from 'stillglide/lightbox';
+        '<p class="related-links"><a href="#first-gallery">First photo with npm</a><a href="#browser">Use a CDN without a bundler</a></p>' },
+      { id: 'browser', title: 'Load from a CDN', html: '<p>Copy one example into your HTML and replace the two image paths. Keep the stylesheet and script on the same version.</p>' +
+        '<h3>jsDelivr</h3>' + cdn('https://cdn.jsdelivr.net/npm') +
+        '<h3>UNPKG</h3>' + cdn('https://unpkg.com') },
+      { id: 'first-gallery', title: 'First photo with npm', html: code(photo, 'xml') + code(`import { AirLightbox } from 'stillglide/lightbox';
 import 'stillglide/lightbox.css';
 
 const unbind = AirLightbox.bind(document);
 // Call unbind() when removing this integration.`) + links(href, [['demos/photos/', 'Try the example'], ['api/lightbox/#methods-bind', 'Binding API']]) },
+      viewerChoices(href),
       { id: 'programmatic', title: 'Open from JavaScript', html: code(`const viewer = AirLightbox.show(
   [{ src: 'large.webp', caption: 'A lake at dawn' }],
   { transition: 'fade', trigger: button },
 );
 // The owner may call viewer.destroy() during teardown.`) },
-      { id: 'browser', title: 'Load from a CDN', html: '<p>Choose one provider. Add the stylesheet and module to your HTML and keep both on the same version. Use the photo markup above.</p>' +
-        '<h3>jsDelivr</h3>' + cdn('https://cdn.jsdelivr.net/npm') +
-        '<h3>UNPKG</h3>' + cdn('https://unpkg.com') },
       { id: 'support', title: 'Browser support', html: '<p>Use a current browser with JavaScript modules, dialog, Pointer Events, ResizeObserver, and Web Animations. The examples work by keyboard, mouse, and touch. Embedded PDF and player controls depend on browser and provider support.</p>' + links(href, [['accessibility/', 'Accessibility and input'], ['integrations/', 'Framework and CMS setup']]) },
     ],
   };

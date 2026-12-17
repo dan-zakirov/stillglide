@@ -16,6 +16,28 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+@media (forced-colors: none) {
+  :where(:root, .side-nav, .page-toc, .mobile-sections nav, .mobile-toc nav, .table-wrap, .doc-content pre, .source pre) {
+    --scroll-thumb: #90949c;
+    --scroll-track: rgb(100 108 122 / 9%);
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+    &::-webkit-scrollbar { width: 14px; height: 14px; }
+    &::-webkit-scrollbar-button { display: none; }
+    &::-webkit-scrollbar-corner { background: transparent; }
+    &::-webkit-scrollbar-thumb, &::-webkit-scrollbar-track {
+      border: 5px solid transparent;
+      border-radius: 100px;
+      background-clip: padding-box;
+    }
+    &::-webkit-scrollbar-track { background-color: var(--scroll-track); margin: 4px; }
+    &::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); min-width: 36px; min-height: 36px; }
+    &::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+    &::-webkit-scrollbar-thumb:active { background-color: var(--ink); }
+  }
+}
 body { margin: 0; }
 button, select, input { font: inherit; }
 a { color: inherit; text-underline-offset: .2em; }
@@ -393,13 +415,12 @@ details[data-source-motion="closing"] > summary .site-icon-chevron { transform: 
 .media-examples h2 { margin: 32px 0 14px; letter-spacing: -.02em; }
 
 
-.docs-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr) 154px; gap: clamp(24px, 4vw, 56px); align-items: start; padding-block: 43px 72px; min-height: 66vh; }
+.docs-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr) 180px; gap: clamp(24px, 3vw, 43px); align-items: start; padding-block: 43px 72px; min-height: 66vh; }
 .side-nav, .page-toc {
   position: sticky;
   top: calc(var(--header) + 34px);
   max-height: calc(100vh - var(--header) - 48px);
   overflow: auto;
-  scrollbar-width: thin;
   padding: 4px;
 }
 .side-nav { margin-left: -4px; }

@@ -1,6 +1,6 @@
 {
   "name": "stillglide",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Dan Zakirov",
   "keywords": ["lightbox", "carousel", "panzoom", "gallery", "slider", "typescript", "touch"],
   "publishConfig": {

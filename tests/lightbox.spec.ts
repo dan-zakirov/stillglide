@@ -105,7 +105,7 @@ test('DOM-based launch preserves order, honors selector overrides and can open a
 });
 
 test('a gallery cover opens the requested slide and returns focus to its thumbnail', async ({ page }) => {
-  await page.goto('/v/0.1.0/demos/photos/');
+  await page.goto('/v/0.1.1/demos/photos/');
   const cover = page.getByRole('link', { name: 'Open from the cover' });
   await cover.evaluate(element => { element.dataset.airIndex = '1'; });
   await cover.click();
@@ -116,7 +116,7 @@ test('a gallery cover opens the requested slide and returns focus to its thumbna
 });
 
 test('a shared caption updates with navigation and authored HTML captions retain markup', async ({ page }) => {
-  await page.goto('/v/0.1.0/demos/photos/');
+  await page.goto('/v/0.1.1/demos/photos/');
   const shared = page.getByRole('button', { name: 'Use a shared caption', exact: true });
   const dialog = page.getByRole('dialog');
   const caption = dialog.locator('.air-caption:visible, .air-slide[data-current] .air-slide-caption:visible');
@@ -404,7 +404,7 @@ test('the wheel can zoom and pan the selected photo without changing slides', as
 
 test('a custom Panzoom reset updates the viewer control and the next zoom', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   await page.locator('a[data-air-lightbox]').first().click();
   const viewer = page.getByRole('dialog');
   const image = viewer.locator(activeImage);
@@ -425,7 +425,7 @@ test('a custom Panzoom reset updates the viewer control and the next zoom', asyn
 });
 
 test('photo click cycles through fit, original size and maximum zoom', async ({ page, isMobile }) => {
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   await page.getByRole('combobox', { name: 'Photo click' }).selectOption('iterateZoom');
   await page.locator('#live-example a[data-air-lightbox]').first().click();
   const viewer = page.getByRole('dialog');
@@ -542,7 +542,7 @@ test('named initial size is visible at reveal and applies only to the opening ph
 });
 
 test('named original and maximum sizes use the original pixels even when fit is larger', async ({ page }) => {
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   const initialSize = page.getByRole('combobox', { name: 'Initial size' });
   const first = page.locator('#live-example a[data-air-lightbox]').first();
   const viewer = page.getByRole('dialog');
@@ -837,7 +837,7 @@ test('the thumbnail threshold counts previews and keeps other gallery positions 
 });
 
 test('a thumbnail rail hidden on opening can be revealed and returns focus when hidden', async ({ page }) => {
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   await page.getByRole('combobox', { name: 'Thumbnails', exact: true }).selectOption('hidden');
   await page.locator('#live-example a[data-air-lightbox]').first().click();
   const viewer = page.getByRole('dialog');
@@ -893,7 +893,7 @@ test('a long classic thumbnail rail centers the new selection after a held swipe
 
 test('Close follows the visible content when the toolbar is disabled', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   await page.getByRole('combobox', { name: 'Toolbar' }).selectOption('off');
   const launcher = page.locator('#live-example a[data-air-lightbox]').first();
   await launcher.click();
@@ -1019,7 +1019,7 @@ test('a gallery retains a small window of mounted slides', async ({ page }) => {
 
 test('fullscreen keeps the photograph and its toolbar together', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop');
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   await page.locator('select[name=toolbar]').selectOption('transforms');
   await page.locator('#live-example a[data-air-lightbox]').first().click();
   const dialog = page.getByRole('dialog');
@@ -1033,7 +1033,7 @@ test('fullscreen keeps the photograph and its toolbar together', async ({ page }
 });
 
 test('fullscreen auto-start follows the trigger and releases fullscreen on close', async ({ page }) => {
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   const fullscreenEnabled = await page.evaluate(() => document.fullscreenEnabled);
   test.skip(!fullscreenEnabled, 'Native fullscreen is unavailable');
   const control = page.getByRole('checkbox', { name: 'Open fullscreen' });
@@ -1094,7 +1094,7 @@ test('closing during fullscreen startup cancels the entry', async ({ page }) => 
 
 test('keeps the scrollbar on request and restores layout after nested viewers', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/v/0.1.0/demos/dialogs/');
+  await page.goto('/v/0.1.1/demos/dialogs/');
   await page.addStyleTag({ content: `
     html::-webkit-scrollbar { width: 24px; }
     body { min-height: 180vh; }
@@ -1143,7 +1143,7 @@ test('keeps the scrollbar on request and restores layout after nested viewers', 
 
 test('opening effects can animate the photo and viewer independently', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   const effect = page.getByRole('combobox', { name: 'Open and close' });
   const launch = page.locator('#live-example a[data-air-lightbox]').first();
   const viewer = page.getByRole('dialog');
@@ -1305,7 +1305,7 @@ test('thumbnail return and backdrop fade finish on the same rendered frame', asy
 
 test('slideshow Space keeps native controls and zoom stops playback', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   await page.locator('#live-example a[data-air-lightbox]').first().click();
   const viewer = page.getByRole('dialog');
   await viewer.locator(activeImage).evaluate((image: HTMLImageElement) => image.decode());
@@ -1340,7 +1340,7 @@ test('slideshow progress follows the selected placement and clears when playback
   await expect(pause.locator('.air-progress')).toHaveCount(1);
   await viewer.getByRole('button', { name: 'Close viewer' }).click();
 
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   await page.getByLabel('Open and close').selectOption('none');
   const select = page.getByRole('combobox', { name: 'Slideshow' });
   const toolbar = page.getByRole('combobox', { name: 'Toolbar' });
@@ -1412,7 +1412,7 @@ test('slideshow waits for a canceled and a committed horizontal swipe to settle'
   test.skip(isMobile, 'Mouse input');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   await page.clock.install();
   await page.getByLabel('Open and close').selectOption('none');
   await page.getByRole('combobox', { name: 'Slideshow' }).selectOption('open');

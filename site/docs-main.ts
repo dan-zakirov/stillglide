@@ -57,7 +57,8 @@ function resources(): Page {
     title: 'Changelog',
     description: 'Changes in each Stillglide release and the commands to install a saved package.',
     sections: [
-      { id: version, title: version, html: '<p>The first release includes AirLightbox for modal media, AirCarousel for swipeable tracks, and AirPanzoom for interactive scaling. It includes the optional AirAutoscroll module, interactive guides, runnable examples and browser ES modules.</p>' },
+      { id: '0.1.1', title: '0.1.1', html: '<p>Zoomed photos now extend behind the controls. Panning stops at the edges of the viewer, and captions stay in place.</p>' },
+      { id: '0.1.0', title: '0.1.0', html: '<p>The first release includes AirLightbox for modal media, AirCarousel for swipeable tracks, and AirPanzoom for interactive scaling. It includes the optional AirAutoscroll module, interactive guides, runnable examples and browser ES modules.</p>' },
       { id: 'updating', title: 'Updating an installation', html: `<p>Use the same release for your JavaScript and CSS. When using a CDN, update the version in both URLs.</p><p><a href="${asset('versions/')}">View available versions</a></p>` },
     ],
   };
@@ -67,6 +68,7 @@ function resources(): Page {
     sections: [
       { id: version, title: version, html: `<p class="related-links"><a href="${href('')}">Documentation</a><a href="${href('demos/')}">Examples</a><a href="${asset(`changelog/#${version}`)}">Release notes</a></p>
       <p class="related-links"><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${version}">npm</a><a href="${href('start/#browser')}">jsDelivr / UNPKG</a></p>` },
+      { id: '0.1.0', title: '0.1.0', html: `<p class="related-links"><a href="${asset('changelog/#0.1.0')}">Release notes</a><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/0.1.0">npm</a></p>` },
     ],
   };
   if (route === 'licenses') return {

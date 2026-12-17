@@ -9,6 +9,7 @@ import type { AirLightboxAction, AirLightboxKeyAction, AirLightboxKeyboard, AirL
 import { clamp, returnToThumbnail, thumbnailFrame, translate, tween } from './motion.js';
 import type { Point } from './motion.js';
 import { AirPanzoom } from './panzoom.js';
+import { panRange, projectedSize } from './panzoom-geometry.js';
 import type { AirPanzoomOptions, AirPanzoomState, AirPanzoomZoomLevel } from './panzoom.js';
 import { AirThumbnailMotion, observeThumbnailImages } from './thumbnail-motion.js';
 
@@ -1026,7 +1027,21 @@ export class AirLightbox extends EventTarget {
     if (this.image && item) {
       // Measure relative to the moving slide so transitions cannot offset the zoom origin.
       const viewport = this.image.closest<HTMLElement>('.air-slide-body')!;
-      const panzoom = new AirPanzoom(viewport, { maxScale: 4, ...this.options.panzoom, content: this.image, input: false, fit: 'external' });
+      const panzoom = new AirPanzoom(viewport, {
+        maxScale: 4,
+        bounds: (instance, state) => {
+          const { center, content, viewport } = instance.getMetrics();
+          const size = projectedSize(content, state);
+          // Fitting reserves space for the UI. Zooming uses the entire height behind it.
+          return {
+            x: panRange(center.x, viewport.width, size.width),
+            y: state.scale > 1
+              ? panRange(this.stage.offsetTop + center.y, this.fullscreenFrame.clientHeight, size.height)
+              : panRange(center.y, viewport.height, size.height),
+          };
+        },
+        ...this.options.panzoom, content: this.image, input: false, fit: 'external',
+      });
       this.imagePanzoom = panzoom;
       panzoom.on('afterTransform', (instance, transform) => {
         if (this.imagePanzoom === instance) this.syncImageTransform(transform);
@@ -1585,16 +1600,9 @@ export class AirLightbox extends EventTarget {
   }
 
   private applyZoom(): void {
-    if (!this.image) return;
-    const quarterTurn = Math.abs(this.angle) % 180 === 90;
-    const width = (quarterTurn ? this.image.offsetHeight : this.image.offsetWidth) * this.scale;
-    const height = (quarterTurn ? this.image.offsetWidth : this.image.offsetHeight) * this.scale;
-    const limitX = Math.max(0, (width - this.stage.clientWidth) / 2);
-    const captionHeight = this.selectedMedia?.caption.offsetHeight ?? 0;
-    const limitY = Math.max(0, (height - (this.stage.clientHeight - captionHeight)) / 2);
-    this.pan.x = clamp(this.pan.x, -limitX, limitX);
-    this.pan.y = clamp(this.pan.y, -limitY, limitY);
-    this.imagePanzoom?.setTransform({ x: this.pan.x, y: this.pan.y, scale: this.scale, angle: this.angle, flipX: this.flipX, flipY: this.flipY });
+    const zoom = this.imagePanzoom;
+    if (!zoom) return;
+    zoom.setTransform(zoom.limit({ ...this.pan, scale: this.scale, angle: this.angle, flipX: this.flipX, flipY: this.flipY }));
   }
 
   private syncImageTransform({ x, y, scale, angle, flipX, flipY }: AirPanzoomState): void {

@@ -25,6 +25,11 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+export function panRange(center: number, containerSize: number, contentSize: number): AirPanzoomRange {
+  return contentSize <= containerSize ? { min: 0, max: 0 } :
+    { min: containerSize - center - contentSize / 2, max: contentSize / 2 - center };
+}
+
 export function matrix(state: AirPanzoomState, flipFactors?: AirPanzoomPoint): DOMMatrix {
   const x = flipFactors?.x ?? (state.flipX ? -1 : 1);
   const y = flipFactors?.y ?? (state.flipY ? -1 : 1);

@@ -18,7 +18,6 @@
 .code-bar .copy-code { min-height: 38px; padding-inline: 10px; border: 0; background: transparent; color: inherit; }
 .code-bar .copy-code:hover { background: #e8ebf2; }
 .doc-content .code-sample pre { margin: 0; background: transparent; border-radius: 0; }
-pre:has(.hljs) { scrollbar-width: thin; scrollbar-color: #b7c0d0 transparent; }
 pre code.hljs {
   color: #202b42;
   font: .875rem/1.72 "Cascadia Code", "SFMono-Regular", Consolas, monospace;

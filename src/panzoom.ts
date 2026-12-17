@@ -1,6 +1,6 @@
 import {
   clamp, equalTransforms, initialTransform, interpolateTransform, matrix,
-  preserveOrigin, projectedSize, tolerance,
+  panRange, preserveOrigin, projectedSize, tolerance,
 } from './panzoom-geometry.js';
 import type {
   AirPanzoomBounds, AirPanzoomMetrics, AirPanzoomPoint, AirPanzoomState,
@@ -128,11 +128,6 @@ function restoreStyles(element: HTMLElement, properties: string[]): () => void {
   return () => {
     for (const { name, value, priority } of saved) element.style.setProperty(name, value, priority);
   };
-}
-
-function range(center: number, containerSize: number, contentSize: number) {
-  return contentSize <= containerSize ? { min: 0, max: 0 } :
-    { min: containerSize - center - contentSize / 2, max: contentSize / 2 - center };
 }
 
 function metricsChanged(previous: AirPanzoomMetrics, next: AirPanzoomMetrics): boolean {
@@ -309,8 +304,8 @@ export class AirPanzoom {
     const { viewport, content, center } = this.measurement;
     const size = projectedSize(content, state);
     const ranges = bounds === 'auto' ? {
-      x: range(center.x, viewport.width, size.width),
-      y: range(center.y, viewport.height, size.height),
+      x: panRange(center.x, viewport.width, size.width),
+      y: panRange(center.y, viewport.height, size.height),
     } : bounds(this, state);
     return {
       x: infinite === true || infinite === 'x' ? { min: -Infinity, max: Infinity } : { ...ranges.x },

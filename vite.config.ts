@@ -24,6 +24,14 @@ export default defineConfig({
   },
   plugins: [{
     name: 'stillglide-site-layout',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const url = request.url;
+        if (!url?.startsWith('/v/0.1.0/')) return next();
+        response.writeHead(302, { Location: url.replace('/v/0.1.0/', `/v/${version}/`) });
+        response.end();
+      });
+    },
     transformIndexHtml: {
       order: 'pre',
       handler(html, { filename }) {

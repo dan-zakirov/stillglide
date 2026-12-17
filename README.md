@@ -2,7 +2,7 @@
 
 Stillglide is a TypeScript library for image lightboxes, touch carousels and pan and zoom controls. Import just the modules you need. All work without runtime dependencies.
 
-[Live examples](https://dan-zakirov.github.io/stillglide/v/0.1.0/demos/) · [Documentation](https://dan-zakirov.github.io/stillglide/v/0.1.0/) · [Документация на русском](https://dan-zakirov.github.io/stillglide/ru/v/0.1.0/)
+[Live examples](https://dan-zakirov.github.io/stillglide/v/0.1.1/demos/) · [Documentation](https://dan-zakirov.github.io/stillglide/v/0.1.1/) · [Документация на русском](https://dan-zakirov.github.io/stillglide/ru/v/0.1.1/)
 
 [![Stillglide single photo and Alpine lightbox gallery](https://dan-zakirov.github.io/stillglide/stillglide.jpg)](https://dan-zakirov.github.io/stillglide/)
 
@@ -34,14 +34,14 @@ Use `AirLightbox.bind(document, { backdrop: 'blur' })` for a blurred backdrop. T
 Use the markup above with this stylesheet and ES module. Keep both URLs on the same release.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/stillglide@0.1.0/dist/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/stillglide@0.1.1/dist/style.css">
 <script type="module">
-  import { AirLightbox } from 'https://cdn.jsdelivr.net/npm/stillglide@0.1.0/dist/browser/index.mjs';
+  import { AirLightbox } from 'https://cdn.jsdelivr.net/npm/stillglide@0.1.1/dist/browser/index.mjs';
   AirLightbox.bind(document);
 </script>
 ```
 
-UNPKG also serves the [JavaScript module](https://unpkg.com/stillglide@0.1.0/dist/browser/index.mjs) and [stylesheet](https://unpkg.com/stillglide@0.1.0/dist/style.css). Use either provider.
+UNPKG also serves the [JavaScript module](https://unpkg.com/stillglide@0.1.1/dist/browser/index.mjs) and [stylesheet](https://unpkg.com/stillglide@0.1.1/dist/style.css). Use either provider.
 
 ## Single images
 
@@ -94,7 +94,7 @@ In a browser without a bundler, serve `dist/browser/index.mjs` as a JavaScript m
 
 ## Local development
 
-Clone this repository and use Node.js 22.12 or later. To install a local build in another project, run `npm pack` after `npm ci`, copy the archive into that project and run `npm install ./stillglide-0.1.0.tgz`.
+Clone this repository and use Node.js 22.12 or later. To install a local build in another project, run `npm pack` after `npm ci`, copy the archive into that project and run `npm install ./stillglide-0.1.1.tgz`.
 
 ```sh
 npm ci
@@ -107,12 +107,12 @@ npm run build:pages
 
 The Pages build uses Playwright Chromium to render English and Russian HTML in `dist/site/`, including localized metadata and a sitemap. The deployment workflow publishes this directory from `dev`.
 
-The candidate command creates a deterministic npm archive, a static site built from that archive, CDN files, and a checksum manifest in `dist/candidate/0.1.0/`.
+The candidate command creates a deterministic npm archive, a static site built from that archive, CDN files, and a checksum manifest in `dist/candidate/0.1.1/`.
 
 ```sh
 npm run serve:candidate
 npm run qa:browsers -- http://127.0.0.1:4174/preview/stillglide/
-node scripts/framework-qa.mjs dist/candidate/0.1.0/stillglide-0.1.0.tgz
+node scripts/framework-qa.mjs dist/candidate/0.1.1/stillglide-0.1.1.tgz
 ```
 
 The browser matrix uses installed Chrome and Edge plus the Playwright Firefox and WebKit engines. The framework check installs the archive into separate React, Vue, and Angular projects. The library is distributed under the MIT license.

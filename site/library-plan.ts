@@ -25,7 +25,14 @@ export function mountLibraryPlan(stage: HTMLElement, details: HTMLElement, src: 
     });
   });
   new AirPanzoom(stage, {
-    width: 660, height: 420, maxScale: 3, click: false, dblClick: 'toggleZoom', pins: true,
+    width: 660, height: 420, maxScale: 3, pins: true, click: false,
+    on: {
+      click(viewer, event) {
+        // The plan can already fit at its native size. Zoom relative to the fitted view.
+        if (event.detail > 1) return;
+        viewer.zoomTo(viewer.targetScale > 1 ? 'fit' : 2, { event });
+      },
+    },
     toolbar: stage.querySelector('.air-panzoom__toolbar') ? undefined : {
       display: ['zoomIn', 'zoomOut', 'rotateCW', 'reset', 'toggleFS'], label: 'Floor plan controls',
     },

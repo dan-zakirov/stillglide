@@ -79,8 +79,12 @@ html[data-air-scroll-locked~="right"] body { padding-right: var(--air-lock-paddi
 .air-slide:not([data-current]) { pointer-events: none; }
 .air-slide-group, .air-slide-body { display: grid; justify-items: center; width: 100%; min-width: 0; }
 .air-slide-body { position: relative; }
-.air-lightbox:not([data-animating]) .air-slide-body:has(.air-image:is([data-zoomed], [data-rotated])) {
+.air-lightbox:not([data-animating]) .air-slide-body:has(.air-image[data-rotated]) {
   clip-path: inset(0);
+}
+/* Keep adjacent slides clipped horizontally, but let zoomed photos fill the viewer. */
+.air-lightbox:not([data-animating]) .air-slide-body:has(.air-image[data-zoomed]) {
+  clip-path: inset(-100dvh 0);
 }
 .air-slide-body:has(.air-image) {
   width: calc(100% + 2 * var(--air-edge));

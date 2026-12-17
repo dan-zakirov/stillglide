@@ -229,7 +229,7 @@ const messages: Record<string, string> = {
   "Courtyard": "Внутренний двор",
   "Entrance": "Вход",
   "Floor plan controls": "Управление планом",
-  "Select a room to explore the ground floor.": "Выберите помещение на плане первого этажа.",
+  "Tap the plan to zoom in or out. Select a room for details.": "Нажмите на план, чтобы изменить масштаб, или на метку, чтобы узнать о помещении.",
   "Image gallery": "Фотогалерея",
   "Carousel controls": "Управление каруселью"
 };

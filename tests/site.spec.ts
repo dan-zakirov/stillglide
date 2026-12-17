@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const docs = '/v/0.1.0/';
+const docs = '/v/0.1.1/';
 
 test('the language choice reaches the home page, standalone examples and embedded notes', async ({ page }) => {
   await page.goto('/');
@@ -310,6 +310,31 @@ test('synchronized tracks keep every thumbnail border visible', async ({ page, i
   await expect(main.getByText('Low cloud')).toBeInViewport();
 });
 
+test('one click or tap zooms the floor plan and room pins keep the scale', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const url of [docs + 'demos/panzoom-pins/', '/examples/panzoom.html#floor-plan']) {
+    await page.goto(url);
+    const map = page.locator('.inline-plan');
+    const content = map.locator('[data-air-panzoom-content]');
+    await content.scrollIntoViewIfNeeded();
+    const width = async () => (await content.boundingBox())!.width;
+    const fitted = await width();
+    const clickPlan = async () => {
+      if (isMobile) await map.tap();
+      else await map.click();
+    };
+    await clickPlan();
+    await expect.poll(width).toBeCloseTo(fitted * 2, 0);
+    const pin = map.locator('#reading-pin');
+    if (isMobile) await pin.tap();
+    else await pin.click();
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    expect(await width()).toBeCloseTo(fitted * 2, 0);
+    await clickPlan();
+    await expect.poll(width).toBeCloseTo(fitted, 0);
+  }
+});
+
 test('floor plan labels stay operable and identify the selected room', async ({ page, isMobile }) => {
   await page.setViewportSize({ width: isMobile ? 320 : 1213, height: 844 });
   await page.goto(docs + 'demos/panzoom-pins/');
@@ -362,7 +387,30 @@ test('backdrop radios and gallery controls keep their states distinct in both th
   }
 });
 
-test('each backdrop keeps zoomed images separate from captions', async ({ page }) => {
+test('zoom fills the screen behind controls and stays in bounds when panned', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(docs + 'demos/gestures/');
+  await page.locator('#live-example a[data-air-lightbox]').first().click();
+  const dialog = page.getByRole('dialog');
+  const image = dialog.locator('.air-slide[data-current] .air-image');
+  await expect(image).not.toHaveAttribute('data-loading');
+  const edgesCovered = () => image.evaluate(photo => [1, innerHeight - 1].every(y =>
+    document.elementFromPoint(innerWidth / 3, y) === photo));
+  await dialog.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect.poll(edgesCovered).toBe(true);
+  for (const y of [0, 1079]) {
+    await page.mouse.move(640, 540);
+    await page.mouse.down();
+    await page.mouse.move(640, y, { steps: 5 });
+    await page.mouse.up();
+    await expect.poll(edgesCovered).toBe(true);
+  }
+  await dialog.getByRole('button', { name: 'Zoom out', exact: true }).click();
+  await expect.poll(edgesCovered).toBe(false);
+});
+
+test('each backdrop keeps captions legible and in their own layout row during zoom', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   for (const mode of ['white', 'dark', 'blur']) {

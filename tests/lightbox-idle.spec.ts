@@ -149,7 +149,7 @@ test('manual idle timers can be cleared, reset, and forced in compact mode', asy
 
 test('the compact transformation controls fit above the stage', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/v/0.1.0/demos/gestures/');
+  await page.goto('/v/0.1.1/demos/gestures/');
   await page.locator('a[data-air-lightbox]').first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toHaveAttribute('data-compact');
