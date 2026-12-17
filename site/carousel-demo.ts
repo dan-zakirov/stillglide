@@ -1,8 +1,13 @@
 import '../src/carousel.css';
 import './site.css';
+import { initializePageLanguage, siteRoot } from './language';
 import { AirCarousel, type AirCarouselTransition } from '../src/carousel';
 import { AirLightbox } from '../src/lightbox';
 import '../src/lightbox.css';
+import { styleExampleControls } from './docs-icons';
+
+await initializePageLanguage();
+styleExampleControls(document);
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const select = (id: string) => get<HTMLSelectElement>(id);
@@ -19,6 +24,7 @@ const photos = new AirCarousel(get('photo-carousel'), {
   slidesPerPage: 1,
   transition: 'slide',
   thumbnails: 'modern',
+  dots: false,
   autoplay: { autoStart: false, timeout: 4200 },
 });
 showPage(photos, 'photos-page');
@@ -35,7 +41,10 @@ function photosOptions(): void {
   photos.reInit({
     infinite: checked('loop'),
     transition: transition === 'custom' ? custom : transition as AirCarouselTransition,
-    thumbnails: thumbs === 'off' ? false : thumbs as 'modern' | 'classic',
+    dots: thumbs === 'off',
+    thumbnails: thumbs === 'classic'
+      ? { type: 'classic', carousel: { center: false, fill: true, preload: 4 } }
+      : thumbs === 'modern' ? 'modern' : false,
   });
 }
 for (const id of ['transition', 'thumbs', 'loop']) get(id).addEventListener('change', photosOptions);
@@ -69,7 +78,7 @@ const observation = (index: number) => ({
     const article = document.createElement('article');
     const image = document.createElement('img');
     image.alt = '';
-    image.dataset.lazySrc = new URL(`../photographs/${images[index % images.length]}-small.webp`, document.baseURI).href;
+    image.dataset.lazySrc = new URL(`${siteRoot ?? '../'}photographs/${images[index % images.length]}.webp`, document.baseURI).href;
     const text = document.createElement('span');
     text.textContent = `${places[index % places.length]} · Observation ${index + 1}`;
     article.append(image, text);

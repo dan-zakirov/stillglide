@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 const root = dirname(fileURLToPath(import.meta.url));
 const { name, version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const installed = process.env.STILLGLIDE_PACKAGE_DIR;
-const publicEntry = /^(?:(\.\.\/src)\/|(stillglide)(?:\/|$))(index|lightbox|carousel|panzoom|style)?(\.css)?$/;
+const publicEntry = /^(?:(\.\.\/src)\/|(stillglide)(?:\/|$))(index|lightbox|lightbox-image|carousel|autoscroll|panzoom|style)?(\.css)?$/;
 
 function htmlEntries(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -23,6 +23,19 @@ export default defineConfig({
     __STILLGLIDE_VERSION__: JSON.stringify(version),
   },
   plugins: [{
+    name: 'stillglide-site-layout',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, { filename }) {
+        const base = relative(dirname(filename), root).split(sep).join('/') || '.';
+        const footer = readFileSync(join(root, 'site/footer.html'), 'utf8').replaceAll('{{root}}', base);
+        return {
+          html: html.replace('</body>', footer + '</body>'),
+          tags: [{ tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }, injectTo: 'head' }],
+        };
+      },
+    },
+  }, {
     name: 'stillglide-site-package',
     enforce: 'pre',
     resolveId(source, importer) {

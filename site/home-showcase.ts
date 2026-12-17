@@ -4,10 +4,20 @@ import { AirPanzoom } from 'stillglide/panzoom';
 import 'stillglide/carousel.css';
 import 'stillglide/panzoom.css';
 import './home-showcase.css';
+import './ribbon.css';
+import { startRibbon } from './ribbon';
+import { siteRoot } from './language';
+import { ribbonPhotos, ribbonToggle } from './ribbon-markup';
 
 export function enableShowcase(): void {
   const showcase = document.querySelector<HTMLElement>('#showcase');
   if (!showcase) return;
+
+  const strip = showcase.querySelector<HTMLElement>('[data-scroll-strip]')!;
+  const toggle = showcase.querySelector<HTMLButtonElement>('[data-scroll-toggle]')!;
+  strip.innerHTML = ribbonPhotos(siteRoot ?? './');
+  toggle.innerHTML = ribbonToggle();
+  startRibbon(strip, toggle);
 
   const track = showcase.querySelector<HTMLElement>('[data-showcase-track]')!;
   const photos = Array.from(track.querySelectorAll<HTMLAnchorElement>('.showcase-photo'));

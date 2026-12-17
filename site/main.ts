@@ -2,6 +2,7 @@ import { AirLightbox } from 'stillglide/lightbox';
 import type { AirLightboxOptions } from 'stillglide/lightbox';
 import 'stillglide/lightbox.css';
 import './site.css';
+import { initializePageLanguage } from './language';
 import { enableAccordions, enableMenus } from './docs-shared';
 import { addSiteIcons, copyLabel, styleSelects } from './docs-icons';
 import { enableShowcase } from './home-showcase';
@@ -10,6 +11,7 @@ import { highlightCode } from './site-highlight';
 if (typeof __STILLGLIDE_VERSION__ !== 'undefined') {
   for (const label of document.querySelectorAll('[data-release]')) label.textContent = __STILLGLIDE_VERSION__;
 }
+await initializePageLanguage();
 addSiteIcons(document);
 styleSelects(document);
 enableMenus();
@@ -20,9 +22,11 @@ const settings = document.querySelector<HTMLFormElement>('.settings')!;
 function viewerOptions(): AirLightboxOptions {
   const fields = new FormData(settings);
   const thumbnails = fields.get('thumbnails');
+  const backdrop = fields.get('backdrop');
   const transition = fields.get('transition');
   const slideTransition = fields.get('slideTransition');
   return {
+    backdrop: backdrop === 'blur' || backdrop === 'white' ? backdrop : 'dark',
     toolbar: fields.has('toolbar'),
     thumbnails: thumbnails === 'off' ? false : thumbnails === 'classic' ? 'classic' : 'filmstrip',
     transition: transition === 'none' || transition === 'fade' ? transition : 'zoom',

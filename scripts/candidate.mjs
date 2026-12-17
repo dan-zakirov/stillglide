@@ -62,6 +62,16 @@ async function checkBrowser(server, packagePaths) {
     await page.getByRole('dialog').getByRole('heading', { name: 'Hello, Stillglide' }).waitFor();
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').waitFor({ state: 'detached' });
+    const imageBase = `/npm/${name}@${version}/dist/`;
+    await page.addStyleTag({ url: imageBase + 'lightbox-image.css' });
+    await page.evaluate(async ({ imageBase, src }) => {
+      const { AirImageLightbox } = await import(imageBase + 'browser/lightbox-image.mjs');
+      AirImageLightbox.show({ src, alt: 'Lake', caption: 'Still water' });
+    }, { imageBase, src: sitePrefix + 'photographs/still-water.webp' });
+    const imageDialog = page.getByRole('dialog', { name: 'Image viewer' });
+    await imageDialog.getByRole('img').evaluate(image => image.decode());
+    await imageDialog.getByRole('button', { name: 'Close viewer' }).click();
+    await imageDialog.waitFor({ state: 'detached' });
     await page.goto(origin + sitePrefix);
     for (const selector of ['#single-example', '#gallery-example']) {
       await page.locator(`${selector} [data-air-lightbox]`).first().click();
@@ -72,6 +82,15 @@ async function checkBrowser(server, packagePaths) {
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'detached' });
     }
+    await page.getByRole('button', { name: 'Русский' }).click();
+    await page.getByRole('heading', { name: 'Фотографии в движении' }).waitFor();
+    await page.goto(origin + sitePrefix + 'examples/media.html');
+    await page.getByRole('heading', { name: 'Примеры медиа' }).waitFor();
+    await page.goto(`${origin}${sitePrefix}v/${version}/demos/dialogs/`);
+    await page.getByRole('combobox', { name: 'Кнопка закрытия' }).selectOption('inside');
+    await page.getByRole('button', { name: 'Открыть HTML из строки' }).click();
+    await page.locator('dialog [data-close-position="inside"] .air-content-close').click();
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
     assert.equal((await page.request.get(`${origin}${sitePrefix}v/${version}/`)).status(), 200);
     assert.equal((await page.request.get(`${origin}${sitePrefix}unlisted/`)).status(), 404);
     assert.deepEqual(errors, []);
@@ -93,13 +112,15 @@ try {
   assert.equal(installedMetadata.version, version);
   const consumerSource = `import { AirLightbox, AirCarousel, AirPanzoom } from '${name}';
 import { AirLightbox as Lightbox, type AirLightboxItem } from '${name}/lightbox';
+import { AirImageLightbox } from '${name}/lightbox-image';
+import '${name}/lightbox-image.css';
 import { AirCarousel as Carousel, type AirCarouselOptions } from '${name}/carousel';
 import { AirPanzoom as Panzoom, type AirPanzoomOptions } from '${name}/panzoom';
 import '${name}/style.css';
 const item: AirLightboxItem = { type: 'html', src: '<p>Stillglide</p>' };
 const carousel: AirCarouselOptions = { input: false };
 const panzoom: AirPanzoomOptions = { input: false };
-export { AirLightbox, AirCarousel, AirPanzoom, Lightbox, Carousel, Panzoom, item, carousel, panzoom };
+export { AirLightbox, AirImageLightbox, AirCarousel, AirPanzoom, Lightbox, Carousel, Panzoom, item, carousel, panzoom };
 `;
   await writeFile(join(consumer, 'consumer.ts'), consumerSource);
   await writeFile(join(consumer, 'styles.d.ts'), "declare module '*.css' {}\n");
@@ -112,9 +133,14 @@ export { AirLightbox, AirCarousel, AirPanzoom, Lightbox, Carousel, Panzoom, item
   await cp(packedDist, join(cdn, 'dist'), { recursive: true });
   const assets = (await inventory(cdn)).filter(file => /(?:\.mjs|\.css)$/.test(file.path));
   assert(assets.some(file => file.path === 'dist/browser/index.mjs'));
+  assert(assets.some(file => file.path === 'dist/browser/lightbox-image.mjs'));
+  assert(assets.some(file => file.path === 'dist/lightbox-image.css'));
   const modules = await readFile(join(packedDist, 'browser', 'index.mjs'), 'utf8');
   const styles = await readFile(join(packedDist, 'style.css'), 'utf8');
-  assert(modules.includes('Permission is hereby granted') && styles.includes('Permission is hereby granted'));
+  for (const asset of assets) {
+    const text = await readFile(join(cdn, asset.path), 'utf8');
+    assert(text.includes('Permission is hereby granted'), `Missing license in ${asset.path}`);
+  }
 
   const packageUrl = `/npm/${name}@${version}/dist/`;
   await writeFile(join(directory, 'consumer.html'), `<!doctype html>

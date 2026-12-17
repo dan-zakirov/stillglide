@@ -3,14 +3,15 @@
 .catalog-cover {
   position: relative;
   display: flex;
-  gap: 3px;
-  height: clamp(110px, 13vw, 164px);
+  gap: 6px;
+  aspect-ratio: 1.94;
   min-width: 0;
   overflow: hidden;
   border-radius: 14px;
   background: var(--mist);
 }
-.catalog-cover img { display: block; flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+.catalog-cover:not(.catalog-dialog, .catalog-floor-plan) { background: transparent; }
+.catalog-cover img { display: block; border-radius: 7px; flex: 1; min-width: 0; height: 100%; object-fit: cover; }
 .catalog-cover img:first-child { flex: 2; }
 .catalog-loupe {
   position: absolute;
@@ -23,9 +24,21 @@
   color: var(--ink);
   background: white;
 }
-.catalog-floor-plan { display: grid; grid: repeat(2, 1fr) / 2fr 1fr; gap: 3px; padding: 12px; }
-.catalog-floor-plan i { border: 1px solid var(--line); background: white; }
-.catalog-floor-plan i:first-child { grid-row: span 2; background: var(--peach); border-radius: 6px 0 0 6px; }
+.catalog-play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 2px 6px #0002;
+}
+.catalog-floor-plan { background: #f7f6f2; }
+.catalog-floor-plan img { object-fit: contain; }
 .catalog-dialog { align-items: center; justify-content: center; }
 .catalog-dialog > span {
   display: grid;

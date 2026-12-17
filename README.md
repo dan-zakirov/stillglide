@@ -1,8 +1,23 @@
 # Stillglide
 
-Stillglide provides a lightbox, a carousel, and pan and zoom controls for images and HTML. The modules use TypeScript and have zero runtime dependencies.
+Stillglide is a TypeScript library for image lightboxes, touch carousels and pan and zoom controls. Import just the modules you need. All work without runtime dependencies.
+
+[Live examples](https://dan-zakirov.github.io/stillglide/v/0.1.0/demos/) · [Documentation](https://dan-zakirov.github.io/stillglide/v/0.1.0/) · [Документация на русском](https://dan-zakirov.github.io/stillglide/ru/v/0.1.0/)
+
+[![Stillglide single photo and Alpine lightbox gallery](public/stillglide.jpg)](https://dan-zakirov.github.io/stillglide/)
 
 ## Local installation
+
+Build the archive from the repository with Node.js 22.12 or later.
+
+```sh
+git clone https://github.com/dan-zakirov/stillglide.git
+cd stillglide
+npm ci
+npm pack
+```
+
+Copy the resulting archive into your project and run the following command there.
 
 ```sh
 npm install ./stillglide-0.1.0.tgz
@@ -23,13 +38,53 @@ const unbind = AirLightbox.bind(document);
 
 Call `unbind()` when the host view unmounts. For a programmatic viewer, call `AirLightbox.show(items, options)` and use the returned instance to navigate or close it.
 
+Use `AirLightbox.bind(document, { backdrop: 'blur' })` for a blurred backdrop. The default `dark` shade is translucent. Use `white` for a solid white background with dark captions. Captions keep their own space when zooming. Adjust `--air-caption-background` and `--air-caption-color` together for a custom theme.
+
+## Single images
+
+For a single photo, use the separate image viewer. It includes a text caption, a close button, Escape and backdrop dismissal. Its only supported content is an image. Gallery navigation, HTML dialogs, audio, video, frames and Panzoom are excluded.
+
+```html
+<a href="lake.webp" data-air-image data-air-caption="Still water">
+  <img src="lake-small.webp" alt="Reflection in the lake">
+</a>
+```
+
+```js
+import { AirImageLightbox } from 'stillglide/lightbox-image';
+import 'stillglide/lightbox-image.css';
+
+const unbind = AirImageLightbox.bind(document, { backdrop: 'dark' });
+```
+
+Call `unbind()` to close the bound viewer and remove its click listener. For programmatic use, `AirImageLightbox.show({ src, alt, caption }, options)` returns `close()` and `destroy()`. Choose `dark`, `blur` or `white` for the backdrop. To add zoom, import `AirPanzoom` from `stillglide/panzoom`, load `stillglide/panzoom.css`, and pass `{ panzoom: AirPanzoom }`. Without a bundler use `dist/browser/lightbox-image.mjs` together with `dist/lightbox-image.css`.
+
+## Continuous scroll
+
+```ts
+import { AirCarousel } from 'stillglide/carousel';
+import { AirAutoscroll } from 'stillglide/autoscroll';
+import 'stillglide/carousel.css';
+
+const carousel = new AirCarousel(track, {
+  infinite: true, slidesPerPage: 1, dragFree: true, transition: 'slide',
+});
+const scroll = AirAutoscroll(carousel, { speed: 32 });
+pauseButton.onclick = () => scroll.pause();
+playButton.onclick = () => scroll.play();
+```
+
+Use at least two pages. Motion pauses during interaction and while the track is offscreen. With reduced motion enabled, playback waits for an explicit start. Call `scroll.destroy()` to detach the controls or `carousel.destroy()` to remove both. The standalone browser module lives in `dist/browser/autoscroll.mjs`.
+
 ## Entry points
 
 | Import | Exports | Styles |
 | --- | --- | --- |
 | `stillglide` | All three modules and their types | `stillglide/style.css` |
 | `stillglide/lightbox` | `AirLightbox` and media options | `stillglide/lightbox.css` |
+| `stillglide/lightbox-image` | `AirImageLightbox` for one photo | `stillglide/lightbox-image.css` |
 | `stillglide/carousel` | `AirCarousel` and controls | `stillglide/carousel.css` |
+| `stillglide/autoscroll` | `AirAutoscroll` for looping tracks | Uses Carousel styles |
 | `stillglide/panzoom` | `AirPanzoom`, toolbar and pins | `stillglide/panzoom.css` |
 
 In a browser without a bundler, serve `dist/browser/index.mjs` as a JavaScript module and link `dist/style.css`. Both files come from the same package version.
@@ -42,7 +97,10 @@ npm run dev
 npx playwright install
 npm test
 npm run candidate
+npm run build:pages
 ```
+
+The Pages build uses Playwright Chromium to render English and Russian HTML in `dist/site/`, including localized metadata and a sitemap. The deployment workflow publishes this directory from `dev`.
 
 The candidate command creates a deterministic npm archive, a static site built from that archive, CDN files, and a checksum manifest in `dist/candidate/0.1.0/`.
 

@@ -6,14 +6,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const mime = {
   '.css': 'text/css; charset=utf-8', '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
   '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.vtt': 'text/vtt; charset=utf-8',
   '.tgz': 'application/gzip', '.ts': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 export const sitePrefix = '/preview/stillglide/';
 
-export function candidateServer(directory, version) {
+export function candidateServer(directory, version, prefix = sitePrefix) {
   const packageName = `stillglide@${version}`;
   const cdn = resolve(directory, 'cdn', packageName);
   const site = resolve(directory, 'site');
@@ -23,8 +24,8 @@ export function candidateServer(directory, version) {
     try {
       const path = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
       const cdnPrefix = [`/npm/${packageName}/`, `/${packageName}/`].find(prefix => path.startsWith(prefix));
-      const root = cdnPrefix ? cdn : path.startsWith(sitePrefix) ? site : directory;
-      const key = path.slice(cdnPrefix?.length ?? (root === site ? sitePrefix.length : 1));
+      const root = cdnPrefix ? cdn : path.startsWith(prefix) ? site : directory;
+      const key = path.slice(cdnPrefix?.length ?? (root === site ? prefix.length : 1));
       let file = resolve(root, key);
       const check = relative(root, file);
       if (isAbsolute(check) || check === '..' || check.startsWith('..\\') || check.startsWith('../')) { response.writeHead(404).end(); return; }
@@ -54,7 +55,7 @@ export function candidateServer(directory, version) {
     } catch {
       response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
       const notFound = await readFile(resolve(site, '404.html'), 'utf8')
-        .then(html => html.replace('<head>', `<head><base href="${sitePrefix}">`))
+        .then(html => html.includes('<base ') ? html : html.replace('<head>', `<head><base href="${prefix}">`))
         .catch(() => '<h1>Page not found</h1>');
       response.end(request.method === 'HEAD' ? undefined : notFound);
     }

@@ -355,8 +355,10 @@ export function mountMedia(item: Exclude<AirLightboxItem, AirImage>, host: HTMLE
       setActive = next => {
         if (active === next) return;
         active = next;
-        if (active) play();
-        else {
+        if (active) {
+          player.autoplay = !previous && wantsPlayback;
+          play();
+        } else {
           if (player.readyState >= HTMLMediaElement.HAVE_METADATA) wantsPlayback = !player.paused && !player.ended;
           player.autoplay = false;
           player.pause();

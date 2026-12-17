@@ -342,6 +342,7 @@ test('a preloaded video pauses offscreen and restores playback on return', async
   const dialog = page.getByRole('dialog');
   const video = dialog.locator('video');
   await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.readyState)).toBeGreaterThanOrEqual(1);
+  await expect(dialog).not.toHaveAttribute('data-animating');
   expect(await video.evaluate((element: HTMLVideoElement) => element.autoplay)).toBe(true);
   await video.evaluate((element: HTMLVideoElement) => {
     element.muted = true;

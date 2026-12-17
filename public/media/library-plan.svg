@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 420" fill="none" stroke="#847969" stroke-linejoin="round" stroke-linecap="round">
+  <title>Community library, ground floor</title>
+  <defs>
+    <pattern id="oak" width="72" height="24" patternUnits="userSpaceOnUse">
+      <path fill="#f3e7d6" stroke="none" d="M0 0h72v24H0z"/>
+      <path stroke="#deceb9" stroke-width=".65" d="M0 0h72M0 12h72M14 0v12m34 0v12"/>
+    </pattern>
+    <pattern id="tile" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path fill="#ebe9e2" stroke="#d8d6cc" stroke-width=".7" d="M0 0h22v22H0z"/>
+    </pattern>
+    <pattern id="shelf" width="20" height="14" patternUnits="userSpaceOnUse">
+      <path fill="#ddbc92" stroke="none" d="M0 0h20v14H0z"/>
+      <path stroke="#8e785b" stroke-width="1.5" d="M2 0v14M11 0v14M17 0l-2 14"/>
+      <path stroke="#fff9ee" stroke-width="3" d="M6 0v14"/>
+    </pattern>
+    <g id="chair">
+      <rect x="-9" y="-10" width="18" height="20" rx="6" fill="#fffdf8"/>
+      <path stroke-width="2.5" d="M-9-3q-1-8 9-8t9 8"/>
+    </g>
+    <g id="desk">
+      <use href="#chair" x="-26" y="-23"/><use href="#chair" y="-23"/><use href="#chair" x="26" y="-23"/>
+      <g transform="rotate(180)"><use href="#chair" x="-26" y="-23"/><use href="#chair" y="-23"/><use href="#chair" x="26" y="-23"/></g>
+      <rect x="-44" y="-18" width="88" height="36" rx="4" fill="#cfad83"/>
+      <rect x="-44" y="-20" width="88" height="36" rx="4" fill="#fffbf2"/>
+      <path d="M-31-13h12v8h-12zM17 4l12-2 1 8-12 2z" fill="#e2decc"/>
+      <circle r="4" fill="#a5b79e" stroke="#6b8560"/>
+    </g>
+    <g id="plant" stroke="#78906c" stroke-width="1">
+      <circle cy="3" r="20" fill="#82906c" opacity=".22" stroke="none"/>
+      <path fill="#b4c6a5" d="M-19 2q-6-12 6-14 3-13 14-7 11-6 14 6 12 4 4 16 4 11-9 12-6 10-15 3-11 5-12-7-8-4-2-9Z"/>
+      <path d="M-12 11 8-9M-10-8 3 2l10 1M-4 0l2-13m1 18 2 7" opacity=".72"/>
+    </g>
+    <g id="door" stroke="#65685f">
+      <path d="M0 0v-42" stroke-width="2.5"/>
+      <path d="M0-42a42 42 0 0 1 42 42" stroke-dasharray="3 2"/>
+    </g>
+    <g id="bench" fill="#ead1a9">
+      <rect x="-32" y="-8" width="64" height="16" rx="2"/>
+      <path d="M-31-3h62m-62 6h62"/>
+    </g>
+    <g id="panes" stroke="#70847e">
+      <path fill="#eff9f7" d="M0-3h100v6H0z"/>
+      <path d="M0 0h100M25-3v6m25-6v6m25-6v6"/>
+    </g>
+  </defs>
+  <rect x="22" y="24" width="620" height="382" rx="3" fill="#b2ac9e" stroke="none" opacity=".23"/>
+  <path fill="url(#oak)" d="M18 18h624v384H18z"/>
+  <path fill="url(#tile)" d="M376 223h266v179H376z"/>
+  <path fill="#dae3cc" d="M18 216h358v186H18z"/>
+  <path fill="url(#tile)" d="M90 216h225v186H90z"/>
+  <path fill="#c6d6ba" stroke="#96aa88" d="M18 216h54v186H18zM315 216h61v186h-61zM72 361h243v41H72z"/>
+  <g stroke-width="1.3">
+    <rect x="36" y="26" width="264" height="14" fill="url(#shelf)"/>
+    <rect x="36" y="186" width="90" height="22" fill="url(#shelf)"/>
+    <rect x="217" y="186" width="88" height="22" fill="url(#shelf)"/>
+    <path d="M36 197h90m91 0h88"/>
+    <use href="#desk" x="98" y="89"/><use href="#desk" x="292" y="78"/>
+    <rect x="444" y="25" width="190" height="25" fill="#e1c59e"/>
+    <path d="M474 25v25m32-25v25m32-25v25m32-25v25m32-25v25"/>
+    <rect x="580" y="29" width="18" height="16" rx="3" fill="#fffbf2"/>
+    <use href="#desk" transform="translate(428 110) rotate(90)"/><use href="#desk" transform="translate(592 110) rotate(90)"/>
+    <use href="#plant" x="405" y="48"/><use href="#plant" x="603" y="182"/>
+    <use href="#plant" transform="translate(48 280) scale(1.38)"/><use href="#plant" x="56" y="327"/>
+    <use href="#plant" transform="translate(78 371) scale(1.38)"/><use href="#plant" x="126" y="383"/>
+    <use href="#plant" transform="translate(340 256) scale(1.22)"/><use href="#plant" x="335" y="299"/>
+    <use href="#plant" transform="translate(339 367) scale(1.42)"/><use href="#plant" x="283" y="381"/>
+    <use href="#bench" transform="translate(104 300) rotate(90)"/><use href="#bench" x="201" y="347"/>
+    <circle cx="163" cy="298" r="20" fill="#fffbef"/>
+    <use href="#chair" x="163" y="271"/><use href="#chair" transform="translate(163 324) rotate(180)"/>
+    <use href="#bench" transform="translate(612 318) rotate(90)"/>
+    <use href="#plant" x="609" y="261"/><use href="#plant" x="417" y="361"/>
+    <path fill="#c4bcb0" stroke="#a19c90" d="M471 364h90v30h-90z"/>
+    <path d="M448 251v17h-38v59h13v-45h39v-31z" fill="#fef9eb"/>
+  </g>
+  <g stroke="#3b4240" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M469 402H18V18h624v384h-78M18 216h122m49 0h187M376 223h91m49 0h126M376 18v122m0 49v213"/>
+  </g>
+  <use href="#door" transform="translate(143 216) scale(1 -1)"/>
+  <use href="#door" transform="translate(376 143) rotate(90) scale(1 -1)"/>
+  <use href="#door" transform="translate(470 223) scale(1 -1)"/>
+  <use href="#door" x="474" y="402"/><use href="#door" transform="translate(559 402) scale(-1 1)"/>
+  <use href="#panes" transform="translate(18 64) rotate(90)"/>
+  <use href="#panes" transform="translate(642 78) rotate(90)"/>
+  <use href="#panes" transform="translate(257 18)"/>
+  <use href="#panes" transform="translate(77 18)"/>
+  <use href="#panes" transform="translate(405 18)"/>
+  <use href="#panes" transform="translate(217 216)"/>
+</svg>

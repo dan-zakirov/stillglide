@@ -1,6 +1,11 @@
 import { AirLightbox } from '../src/lightbox';
 import '../src/lightbox.css';
 import './site.css';
+import { initializePageLanguage } from './language';
+import { addSiteIcons } from './docs-icons';
+
+await initializePageLanguage();
+addSiteIcons(document);
 
 AirLightbox.bind(document, '[data-air-lightbox]:not([data-air-lightbox="mixed"])');
 AirLightbox.bind(document, '[data-air-lightbox="mixed"]', { slideshow: { interval: 4500 } });

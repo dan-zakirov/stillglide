@@ -1,7 +1,8 @@
 import './site.css';
+import { activateLessons, guideExamples, prepareLightboxLessons } from './guide-examples';
 import { apiTable, referenceFor } from './docs-api';
 import { demoCards, guidePreviews } from './docs-catalog';
-import { activateDemo, demoPage } from './docs-demos';
+import { activateDemo, demoPage, enableSource, sourcePanel } from './docs-demos';
 import { accessibility, code, guide, integrations, quickStart } from './docs-guides';
 import type { LinkTo, Page } from './docs-guides';
 import { enableIntegrations } from './docs-integrations';
@@ -9,12 +10,19 @@ import { demos, modules } from './docs-routes';
 import { enableAccordions, enableMenus, escapeHtml } from './docs-shared';
 import { siteIcon } from './docs-icons';
 import { highlightCode } from './site-highlight';
+import { docLink, enableLanguageSwitch, language, languageSwitch, localizeLinks, siteRoot } from './language';
 
 const route = document.body.dataset.route ?? '404';
-const base = document.body.dataset.root ?? './';
+const base = siteRoot ?? document.body.dataset.root ?? './';
 const version = __STILLGLIDE_VERSION__;
-const asset: LinkTo = path => `${base}${path}`;
-const href: LinkTo = path => asset(`v/${version}/${path}`);
+const asset: LinkTo = path => /^(versions|licenses|changelog)\//.test(path)
+  ? docLink(base + path) : base + path;
+const href: LinkTo = path => docLink(asset(`v/${version}/${path}`));
+document.documentElement.lang = language;
+const [russian, bindLightboxExamples] = await Promise.all([
+  language === 'ru' ? import('./ru') : undefined,
+  route === 'guide:lightbox' ? prepareLightboxLessons() : undefined,
+]);
 const activeDemo = demos.find(demo => route === `demo:${demo.slug}`);
 const sectionGroup = route.split(':')[0];
 
@@ -49,7 +57,7 @@ function resources(): Page {
     title: 'Changelog',
     description: 'Changes in each Stillglide release and the commands to install a saved package.',
     sections: [
-      { id: version, title: version, html: '<p>The first local candidate includes AirLightbox for modal media, AirCarousel for swipeable tracks, and AirPanzoom for interactive scaling. This release adds the documentation, runnable examples, and browser ESM entry.</p>' },
+      { id: version, title: version, html: '<p>The first local candidate includes AirLightbox for modal media, AirCarousel for swipeable tracks, and AirPanzoom for interactive scaling. It includes the optional AirAutoscroll module, interactive guides, runnable examples and browser ES modules.</p>' },
       { id: 'updating', title: 'Updating an installation', html: `<p>Install the exact release archive and update JavaScript and CSS together. If the site hosts more than one release, keep each version’s examples and assets under its own entry.</p><p><a href="${asset('versions/')}">View available versions</a></p>` },
     ],
   };
@@ -57,7 +65,7 @@ function resources(): Page {
     title: 'Versions',
     description: 'Open the documentation and examples for a specific package version.',
     sections: [
-      { id: version, title: version, html: `<p><a href="${href('')}">Documentation</a> · <a href="${href('demos/')}">Examples</a> · <a href="${asset(`changelog/#${version}`)}">Release notes</a></p>
+      { id: version, title: version, html: `<p class="related-links"><a href="${href('')}">Documentation</a><a href="${href('demos/')}">Examples</a><a href="${asset(`changelog/#${version}`)}">Release notes</a></p>
       <p>Local archive <code>${__STILLGLIDE_NAME__}-${version}.tgz</code>. The candidate manifest records archive integrity and hashes for the browser build.</p>` },
     ],
   };
@@ -78,7 +86,17 @@ function resources(): Page {
 }
 
 function choosePage(): Page {
-  if (activeDemo) return demoPage(activeDemo, href, asset);
+  if (activeDemo) {
+    const page = demoPage(activeDemo, href);
+    const extra = activeDemo.slug === 'carousel-motion' ? ['fade', 'crossfade', 'creative'] :
+      activeDemo.slug === 'carousel-layout' ? ['basic', 'multiple', 'vertical'] :
+      activeDemo.slug === 'carousel-data' ? ['autoscroll'] : [];
+    if (extra.length) {
+      const samples = guideExamples('carousel', asset).filter(section => extra.includes(section.id));
+      page.sections.splice(page.sections.findIndex(section => section.id === 'source'), 0, ...samples);
+    }
+    return page;
+  }
   if (route === 'version') return {
     title: 'Documentation',
     description: 'Learn the three Stillglide modules, run examples in the browser, and find the options that shape each interaction.',
@@ -99,10 +117,13 @@ function choosePage(): Page {
   const module = modules.find(entry => route.endsWith(`:${entry.slug}`));
   if (module && sectionGroup === 'guide') {
     const page = guide(module.slug, href);
+    const introCount = module.slug === 'lightbox' ? 2 : 1;
     const preview = guidePreviews[module.slug];
     return { ...page, sections: [
-      { id: 'live-preview', title: 'Try it', html: `<div id="guide-preview" data-guide-demo="${preview}"></div><p><a href="${href(`demos/${preview}/#source`)}">View the full example and source</a></p>` },
-      ...page.sections,
+      { id: 'live-preview', title: 'Try it', html: `<div id="guide-preview" data-guide-demo="${preview}"></div>${sourcePanel()}` },
+      ...page.sections.slice(0, introCount),
+      ...guideExamples(module.slug, asset),
+      ...page.sections.slice(introCount),
       { id: 'examples', title: 'More examples', html: demoCards(module.slug, href, asset) },
     ] };
   }
@@ -113,11 +134,36 @@ function choosePage(): Page {
       description: `Imports, options, methods, and event details for ${module.symbol}.`,
       sections: [
         { id: 'imports', title: 'Imports and types', html: code(`import { ${module.symbol} } from 'stillglide/${module.slug}';
-import 'stillglide/${module.slug}.css';`) + `<p>${escapeHtml(api.types)}</p>` },
+import 'stillglide/${module.slug}.css';`) + `<details class="source api-types"><summary>${siteIcon('chevron')} Exported types</summary>
+          <div class="source-body"><ul>${api.types.replace(/\.$/, '').split(', ').map(type => `<li><code>${escapeHtml(type)}</code></li>`).join('')}</ul></div></details>` },
+        ...(module.slug === 'lightbox' ? [{
+          id: 'image-viewer', title: 'Single photo',
+          html: `<p>Import the image viewer separately. Use bind() for links marked with data-air-image, or show() to open an image from code. The caption is plain text. Supply translated labels for viewer, close, error, zoomIn and zoomOut as needed.</p>` +
+            code(`import { AirImageLightbox } from 'stillglide/lightbox-image';
+import 'stillglide/lightbox-image.css';
+
+const viewer = AirImageLightbox.show({
+  src: '/photographs/still-water.webp',
+  alt: 'Reflections on the lake',
+  caption: 'Still water',
+}, { backdrop: 'blur', labels: { close: 'Close photo' } });`) +
+            `<p>Use <code>close()</code> for a normal dismissal or <code>destroy()</code> for immediate cleanup. The remaining tables describe AirLightbox.</p>
+            <p><a href="${href('guide/lightbox/#choose-viewer')}">Choose a lightbox</a></p>`,
+        }] : []),
         { id: 'options', title: 'Options', html: apiTable(api.options, 'Options') },
         { id: 'methods', title: 'Methods', html: apiTable(api.methods, 'Methods') },
         { id: 'events', title: 'Events', html: apiTable(api.events, 'Events') },
         { id: 'plugins', title: 'Extensions', html: `<p>${escapeHtml(api.plugins)}</p>` },
+        ...(module.slug === 'carousel' ? [{
+          id: 'autoscroll', title: 'Autoscroll',
+          html: '<p>Attach continuous motion to an infinite track with two or more pages. Leave timed autoplay off. A positive speed moves forward in CSS pixels per second. A negative speed reverses the direction.</p>' +
+            code(`import { AirAutoscroll } from 'stillglide/autoscroll';
+
+const scroll = AirAutoscroll(carousel, {
+  speed: 32, autoStart: true, pauseOnHover: true,
+});`) +
+            `<p>Call <code>pause()</code> and <code>play()</code> from your controls. <code>enabled</code> reports the requested playback state. Dragging, keyboard focus, a hidden tab or an offscreen track temporarily suspend playback. Reduced motion disables automatic start. Call <code>destroy()</code> to detach the module early. Destroying the carousel also removes it.</p><p><a href="${href('guide/carousel/#autoscroll')}">Run the autoscroll example</a></p>`,
+        }] : []),
         { id: 'styles', title: 'Styles and labels', html: `<p>${escapeHtml(api.styles)}</p>` },
         { id: 'lifecycle', title: 'Lifecycle', html: `<p>${escapeHtml(api.cleanup)}</p>` },
         { id: 'examples', title: 'Live examples', html: demoCards(module.slug, href, asset) },
@@ -126,8 +172,6 @@ import 'stillglide/${module.slug}.css';`) + `<p>${escapeHtml(api.types)}</p>` },
   }
   return resources();
 }
-
-const page = choosePage();
 
 function globalLinks(): string {
   return `<a href="${href('')}"${route === 'version' ? ' aria-current="page"' : ''}>Documentation</a>
@@ -141,40 +185,51 @@ function navigation(): string {
   </div>`).join('')}</nav>`;
 }
 
-function toc(): string {
+function toc(page: Page): string {
   const entries = page.sections.flatMap(section => [section, ...(section.anchors ?? [])]);
   return `<nav aria-label="On this page"><ul class="doc-nav-list">${entries.map(section => `<li><a href="#${section.id}">${escapeHtml(section.title)}</a></li>`).join('')}</ul></nav>`;
 }
 
-document.title = `${page.title} · Stillglide`;
-document.body.insertAdjacentHTML('beforeend', `
+if (!siteRoot) {
+  const page = choosePage();
+  document.title = `${russian?.translate(page.title) ?? page.title} · Stillglide`;
+  localizeLinks();
+  document.body.insertAdjacentHTML('afterbegin', `
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="shell header-row">
-      <a class="wordmark" href="${base}">${siteIcon('mark', 23)} Stillglide</a>
+      <a class="wordmark" href="${docLink(base)}">${siteIcon('mark', 23)} Stillglide</a>
       <nav class="site-nav wide-nav" aria-label="Primary">${globalLinks()}</nav>
+      ${languageSwitch()}
       <details class="mobile-nav" data-site-menu><summary>Menu ${siteIcon('chevron')}</summary><nav aria-label="Primary">${globalLinks()}</nav></details>
     </div>
   </header>
   <div class="shell docs-layout">
     <aside class="side-nav">${navigation()}</aside>
     <main class="doc-content" id="main">
-      <details class="mobile-sections" data-site-menu><summary>Sections ${siteIcon('chevron')}</summary>${navigation()}</details>
-      <details class="mobile-toc" data-site-menu><summary>On this page ${siteIcon('chevron')}</summary>${toc()}</details>
+      <div class="mobile-index">
+        <details class="mobile-sections" data-site-menu><summary>Sections ${siteIcon('chevron')}</summary>${navigation()}</details>
+        <details class="mobile-toc" data-site-menu><summary>On this page ${siteIcon('chevron')}</summary>${toc(page)}</details>
+      </div>
       <header class="doc-heading"><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p></header>
       ${page.sections.map(({ id, title, html }) => `<section id="${id}" aria-labelledby="heading-${id}"><h2 id="heading-${id}"><a href="#${id}">${escapeHtml(title)}</a></h2>${html}</section>`).join('')}
     </main>
-    <aside class="page-toc"><h2>On this page</h2>${toc()}</aside>
-  </div>
-  <footer class="site-footer shell">
-    <a class="footer-brand" href="${base}">Stillglide</a>
-    <nav aria-label="Resources"><a href="${asset('changelog/')}">Changelog</a><a href="${asset('versions/')}">Versions</a><a href="${asset('licenses/')}">Licenses</a></nav>
-  </footer>`);
+    <aside class="page-toc"><h2>On this page</h2>${toc(page)}</aside>
+  </div>`);
+}
+enableLanguageSwitch();
+russian?.localizePage();
+document.dispatchEvent(new Event('stillglide:render'));
 enableMenus();
 enableAccordions();
 if (route === 'integrations') enableIntegrations();
 highlightCode();
 if (activeDemo) void activateDemo(activeDemo, base);
+if (bindLightboxExamples) bindLightboxExamples();
+else if (document.querySelector('[data-lesson]')) {
+  const subject = activeDemo?.module ?? modules.find(module => route === 'guide:' + module.slug)!.slug;
+  void activateLessons(subject).then(() => revealAnchor('instant'));
+}
 const cardCarousels = document.querySelectorAll<HTMLElement>('[data-card-carousel]');
 if (cardCarousels.length) {
   void import('./docs-card-carousels').then(({ mountCardCarousels }) => mountCardCarousels(document, base)).catch(error => {
@@ -185,11 +240,33 @@ if (cardCarousels.length) {
 const guidePreview = document.querySelector<HTMLElement>('[data-guide-demo]');
 const guideDemo = demos.find(demo => demo.slug === guidePreview?.dataset.guideDemo);
 if (guidePreview && guideDemo) {
+  enableSource(guideDemo);
   void import('./docs-live').then(({ mountDemo }) => mountDemo(guidePreview, guideDemo.slug, base)).catch(error => {
     guidePreview.textContent = 'The preview could not load. Use the full example below.';
     console.error(error);
   });
 }
+
+const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.page-toc a'));
+const tocTargets = tocLinks.map(link => document.getElementById(link.hash.slice(1)));
+let active = -1;
+function markSection() {
+  const index = tocTargets.reduce((last, target, i) => target && target.getBoundingClientRect().top <= 128 ? i : last, -1);
+  if (index === active) return;
+  tocLinks[active]?.removeAttribute('aria-current');
+  active = index;
+  const link = tocLinks[index];
+  if (!link) return;
+  link.setAttribute('aria-current', 'location');
+  const panel = link.closest<HTMLElement>('.page-toc')!;
+  const bounds = panel.getBoundingClientRect();
+  const item = link.getBoundingClientRect();
+  if (item.bottom > bounds.bottom || item.top < bounds.top) {
+    panel.scrollTop += item.top - bounds.top - 48;
+  }
+}
+window.addEventListener('scroll', markSection, { passive: true });
+markSection();
 
 function revealAnchor(behavior: ScrollBehavior): void {
   if (!location.hash) return;

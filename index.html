@@ -103,6 +103,12 @@
           </div>
           <label class="site-checkbox"><span class="site-checkbox-control"><input name="toolbar" type="checkbox" checked /><span data-site-icon="check" data-icon-size="15" aria-hidden="true"></span></span> Toolbar</label>
         </div>
+        <div class="backdrop-setting" role="radiogroup" aria-label="Backdrop">
+          <span>Backdrop</span>
+          <label><input type="radio" name="backdrop" value="dark" checked> Dark</label>
+          <label><input type="radio" name="backdrop" value="blur"> Blurred</label>
+          <label><input type="radio" name="backdrop" value="white"> White</label>
+        </div>
       </form>
 
       <details class="source" id="source">
@@ -172,6 +178,17 @@
             <a class="showcase-link" href="./v/0.1.0/demos/panzoom-photo/">Panzoom example <span data-site-icon="arrow-up-right" aria-hidden="true"></span></a>
           </article>
         </div>
+        <article class="showcase-ribbon" aria-labelledby="scroll-title">
+          <div class="showcase-strip">
+            <div>
+              <h3 id="scroll-title">Continuous scroll</h3>
+              <p>Drag the strip or open a photo to explore it at full size.</p>
+            </div>
+            <button type="button" class="showcase-control" data-scroll-toggle aria-label="Pause scrolling"></button>
+          </div>
+          <div class="scroll-strip" aria-label="Alpine views" data-scroll-strip></div>
+          <a class="plain-link showcase-link" href="./v/0.1.0/guide/carousel/#autoscroll">Autoscroll example <span data-site-icon="arrow-up-right"></span></a>
+        </article>
       </section>
 
       <section class="home-modules" aria-labelledby="module-title">
@@ -195,13 +212,5 @@
         </div>
       </section>
     </main>
-    <footer class="site-footer shell">
-      <a class="footer-brand" href="./">Stillglide</a>
-      <nav aria-label="Resources">
-        <a href="./changelog/">Changelog</a>
-        <a href="./versions/">Versions</a>
-        <a href="./licenses/">Licenses</a>
-      </nav>
-    </footer>
   </body>
 </html>

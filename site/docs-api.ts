@@ -21,14 +21,17 @@ const reference: Record<ModuleSlug, Reference> = {
       ['groupAttr|groupAll', 'data-air-lightbox · false', 'Bind links by their shared attribute, set groupAttr to false for individual items, or group all matches of the binding selector.'],
       ['transition|slideTransition', 'zoom · slide', 'Set the content effect for opening and closing and the effect between items. Use fade or none for the layer, or supply a transition function.'],
       ['animated', 'true unless transition is none', 'Set false to keep the backdrop and controls steady during opening and closing. Set true with transition: none to fade in the backdrop and controls while the content appears immediately.'],
-      ['loop|dragToClose', 'true', 'Wrap the item list and allow a vertical swipe to dismiss the viewer.'],
+  ['loop', 'true', 'Wrap the item list.'],
+  ['dragToClose', 'true', 'Swipe vertically to close. In a scrollable dialog, start a new swipe down at the top or up at the bottom. Form controls keep their own gestures.'],
       ['caption|showCaptions', 'item caption · true', 'Supply fallback text or a function of the item, index, and viewer. A callback can return text, a DOM node, or false for that slide. Set showCaptions to false to hide all captions.'],
-      ['commonCaption', 'false', 'Captions follow their slides in the regular layout. Set true to use one caption above the thumbnail strip. The compact layout uses the shared caption automatically.'],
+      ['backdrop', 'dark', 'Use dark for a translucent charcoal shade, blur to soften the page, or white for a clean, solid background. Use --air-blur for the blur radius, --air-control-color and --air-control-background for buttons, and --air-caption-color and --air-caption-background for captions.'],
+    ['commonCaption', 'false', 'Captions follow their slides in the regular layout. Set true to use one caption above the thumbnail strip. The compact layout uses the shared caption automatically.'],
       ['parent|closeExisting', 'document.body · false', 'Specify a mount container or replace the active viewer instead of stacking another one.'],
       ['hideScrollbar', 'true', 'Keep the page scrollbar visible with false. When the viewer hides it, use --air-scrollbar-left and --air-scrollbar-right to keep fixed elements aligned. The scrollbar is restored after the last viewer closes.'],
       ['toolbar', 'auto', 'The toolbar appears automatically for galleries with photos. Enable it for any media with true or supply start, center, and end groups.'],
       ['thumbnails|minThumbnails|showThumbnails', 'filmstrip · 2 · true', 'Choose classic, filmstrip, or false for the thumbnail rail. The minimum counts items with a preview image. Set showThumbnails to false to start with the rail hidden and reveal it with the toolbar or T.'],
       ['closeButton', 'auto', 'Show Close above the content when the toolbar is off. Set true to show it alongside a toolbar Close. Set false to hide the content button. Include close in custom toolbar groups to add it explicitly.'],
+      ['closeButtonPosition', 'outside', 'Place the close icon outside or inside inline, HTML and Ajax dialogs. The inside position reserves space above the content. Use --air-close-color to override the automatic contrast. This option leaves the toolbar and closeButton visibility unchanged.'],
       ['compact', 'up to 578 px on either axis', 'Set a boolean, a media query, or a function of the viewer to select the compact layout.'],
       ['width|height', 'automatic', 'Size images in pixels, use auto, or return either value from a callback that receives the viewer and the image item with its index. Callbacks run for preloaded images and run again on viewport resize. A complete viewer size takes precedence over a complete item size.'],
       ['item.width|item.height', 'automatic', 'Set dimensions in pixels on a media item. The viewer limits them to the available space. For HTML panels, these set maximum dimensions. An eligible same-origin iframe can fit its document when the item omits height.'],
@@ -77,7 +80,7 @@ const reference: Record<ModuleSlug, Reference> = {
     cleanup: 'Call the function returned by bind to remove delegated listeners. Call close() for normal dismissal and destroy() when tearing down a mounted view. Destroy only the instance owned by your view.',
   },
   carousel: {
-    types: 'AirCarouselOptions, AirCarouselSlide, AirCarouselSlideInput, AirCarouselSlideData, AirCarouselPage, AirCarouselChange, AirCarouselMove, AirCarouselTransition, AirCarouselFrame, and the control option types.',
+    types: 'AirCarouselOptions, AirCarouselSlide, AirCarouselSlideInput, AirCarouselSlideData, AirCarouselPage, AirCarouselChange, AirCarouselMove, AirCarouselTransition, AirCarouselFrame.',
     options: [
       ['axis|direction', 'x · ltr', 'Select horizontal or vertical layout and right-to-left reading order.'],
       ['viewport|track|slides', 'generated or inferred', 'Supply your own viewport and track or let the module create them. Initialize from DOM children or slide data.'],
@@ -156,8 +159,9 @@ export function referenceFor(slug: ModuleSlug): Reference {
 export function apiTable(rows: readonly Row[], label: string): string {
   const prefix = label === 'Options' ? '' : `${label.toLowerCase()}-`;
   const anchor = (name: string) => prefix ? `${prefix}${name}` : name === 'plugins' ? 'option-plugins' : name;
+  const detail = label === 'Options' ? 'Default' : 'Scope or detail';
   return `<div class="table-wrap" tabindex="0" role="region" aria-label="${label}"><table>
-    <thead><tr><th scope="col">Name</th><th scope="col">${label === 'Options' ? 'Default' : 'Scope or detail'}</th><th scope="col">Behavior</th></tr></thead>
-    <tbody>${rows.map(([names, value, description]) => `<tr><th scope="row">${names.split('|').map(name => `<a class="option-name" id="${anchor(name)}" href="#${anchor(name)}"><code>${escapeHtml(name)}</code></a>`).join('')}</th><td>${escapeHtml(value)}</td><td>${escapeHtml(description)}</td></tr>`).join('')}</tbody>
+    <thead><tr><th scope="col">Name</th><th scope="col">${detail}</th><th scope="col">Behavior</th></tr></thead>
+    <tbody>${rows.map(([names, value, description]) => `<tr><th scope="row">${names.split('|').map(name => `<a class="option-name" id="${anchor(name)}" href="#${anchor(name)}"><code>${escapeHtml(name)}</code></a>`).join('')}</th><td><span class="column-label" aria-hidden="true">${detail}</span>${escapeHtml(value)}</td><td>${escapeHtml(description)}</td></tr>`).join('')}</tbody>
   </table></div>`;
 }

@@ -1,9 +1,34 @@
-.hljs { color: #24262b; }
-.hljs-comment, .hljs-quote { color: #626671; font-style: italic; }
-.hljs-keyword, .hljs-selector-tag, .hljs-section, .hljs-title { color: #25232a; font-weight: 650; }
-.hljs-string, .hljs-regexp, .hljs-template-tag, .hljs-template-variable { color: #694635; }
-.hljs-number, .hljs-literal, .hljs-meta { color: #554339; font-variant-numeric: tabular-nums; }
-.hljs-name, .hljs-built_in, .hljs-variable, .hljs-property { color: #393c46; }
-.hljs-attr, .hljs-attribute, .hljs-symbol, .hljs-selector-class { color: #414550; font-weight: 550; }
+.code-sample {
+  min-width: 0;
+  margin: 16px 0;
+  background: #f7f8fb;
+  border: 1px solid #e0e4eb;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 8px 3px 18px;
+  border-bottom: 1px solid #e0e4eb;
+  color: #485067;
+  font: 600 .8rem/1.5 system-ui, sans-serif;
+}
+.code-bar .copy-code { min-height: 38px; padding-inline: 10px; border: 0; background: transparent; color: inherit; }
+.code-bar .copy-code:hover { background: #e8ebf2; }
+.doc-content .code-sample pre { margin: 0; background: transparent; border-radius: 0; }
+pre:has(.hljs) { scrollbar-width: thin; scrollbar-color: #b7c0d0 transparent; }
+pre code.hljs {
+  color: #202b42;
+  font: .875rem/1.72 "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-variant-ligatures: none;
+}
+.hljs-comment, .hljs-quote { color: #606c7e; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-section, .hljs-meta { color: #8032a1; font-weight: 600; }
+.hljs-string, .hljs-regexp, .hljs-template-tag, .hljs-template-variable { color: #08684c; }
+.hljs-number, .hljs-literal, .hljs-symbol { color: #a23c10; }
+.hljs-title, .hljs-name, .hljs-built_in, .hljs-selector-class { color: #194bab; font-weight: 600; }
+.hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable { color: #904124; }
 .hljs-emphasis { font-style: italic; }
 .hljs-strong { font-weight: 650; }

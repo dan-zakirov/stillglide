@@ -1,3 +1,4 @@
+import { mountLibraryPlan } from './library-plan';
 import { AirCarousel } from 'stillglide/carousel';
 import type { AirCarouselOptions, AirCarouselTransition } from 'stillglide/carousel';
 import { AirLightbox } from 'stillglide/lightbox';
@@ -40,11 +41,15 @@ function carouselSettings(slug: string): string {
     </form>`;
   }
   if (slug === 'carousel-data') {
-    return `<form class="demo-controls" aria-label="Virtual slides">
-      <label>Slide <input name="index" type="number" min="1" value="36"></label>
+    return `<form class="demo-controls virtual-controls" aria-label="Virtual slides">
+      <div class="slide-jump">
+      <label>Slide <input name="index" type="number" min="1" value="36" required></label>
       <button class="site-button" type="submit">Go to slide</button>
+      </div>
+      <div class="slide-edits">
       <button class="site-button" type="button" data-edit="insert">Insert</button>
       <button class="site-button" type="button" data-edit="remove">Remove</button>
+      </div>
       ${siteCheckbox('extend', 'Load near the end')}
       <output aria-live="polite"></output>
     </form>`;
@@ -79,7 +84,7 @@ function mountCarousel(root: HTMLElement, slug: string, assetBase: string): void
         image.alt = photo.alt;
         image.width = 900;
         image.height = 600;
-        image.dataset.lazySrc = virtual || slug === 'carousel-layout' ? `${src}-small.webp` : `${src}.webp`;
+        image.dataset.lazySrc = slug === 'carousel-layout' ? `${src}-small.webp` : `${src}.webp`;
         const label = document.createElement('figcaption');
         label.textContent = caption;
         figure.append(image, label);
@@ -107,14 +112,17 @@ function mountCarousel(root: HTMLElement, slug: string, assetBase: string): void
     }
     if (virtual) return {
       slidesPerPage: 1,
-      autoplay: { autoStart: false, timeout: 2700 },
-      dots: { dynamicFrom: 7 },
+      autoplay: { autoStart: false, timeout: 2700, showProgress: false },
+      dots: false,
     };
     const thumbs = data.get('thumbnails');
     return {
       slidesPerPage: 1,
       infinite: data.has('loop'),
-      thumbnails: thumbs === 'modern' || thumbs === 'classic' ? thumbs : false,
+      dots: thumbs === 'off',
+      thumbnails: thumbs === 'classic'
+        ? { type: 'classic', carousel: { center: false, fill: true, preload: photographs.length } }
+        : thumbs === 'modern' ? 'modern' : false,
       transition: carouselTransitions[String(data.get('transition'))],
     };
   }
@@ -149,6 +157,7 @@ function mountCarousel(root: HTMLElement, slug: string, assetBase: string): void
   const extend = form.querySelector<HTMLInputElement>('input[name="extend"]')!;
   const update = () => {
     index.max = String(carousel.slides.length);
+    form.querySelector<HTMLButtonElement>('[data-edit="remove"]')!.disabled = carousel.slides.length < 2;
     result.textContent = `${carousel.slides.filter(item => item.el).length} of ${carousel.slides.length} rendered`;
   };
   carousel.addEventListener('refresh', update);
@@ -180,7 +189,7 @@ function mountSyncNavigation(root: HTMLElement, carousel: AirCarousel, assetBase
   const stage = root.querySelector<HTMLElement>('.carousel-sync-nav')!;
   const buttons = Array.from(stage.querySelectorAll('button'));
   const navigation = new AirCarousel(stage, {
-    slidesPerPage: 1, infinite: false, fill: false, navigation: false, dots: false, transition: 'slide',
+    slidesPerPage: 1, infinite: false, navigation: false, dots: false, transition: 'slide',
   });
   carousel.sync(navigation, { nav: true });
   const updateSelection = () => buttons.forEach((button, index) => {
@@ -196,6 +205,7 @@ function options(root: HTMLElement): AirLightboxOptions {
   if (!form) return {};
   const data = new FormData(form);
   const thumbnails = data.get('thumbnails');
+  const backdrop = data.get('backdrop');
   const transition = data.get('effect');
   const slideTransition = data.get('slides');
   const toolbar = data.get('toolbar');
@@ -215,6 +225,7 @@ function options(root: HTMLElement): AirLightboxOptions {
   };
   return {
     thumbnails: thumbnails === 'off' ? false : thumbnails === 'classic' ? 'classic' : 'filmstrip',
+    backdrop: backdrop === 'white' || backdrop === 'blur' ? backdrop : 'dark',
     showThumbnails: thumbnails !== 'hidden',
     transition: transition === 'backdrop' ? 'none' : transition === 'fade' || transition === 'none' ? transition : 'zoom',
     animated: transition === 'backdrop' ? true : transition === 'photo' ? false : undefined,
@@ -243,6 +254,7 @@ function options(root: HTMLElement): AirLightboxOptions {
 function formControls(): string {
   return `<form class="demo-viewer-settings" aria-label="Viewer settings">
     <div class="settings-fields">
+      <label class="select-setting">Backdrop <select name="backdrop"><option value="dark">Dark</option><option value="blur">Blurred</option><option value="white">White</option></select></label>
       <label class="select-setting">Open and close <select name="effect"><option value="zoom">From thumbnail</option><option value="fade">Fade</option><option value="photo">Photo only</option><option value="backdrop">Backdrop only</option><option value="none">None</option></select></label>
       <label class="select-setting">Slide effect <select name="slides"><option value="slide">Slide</option><option value="fade">Fade</option><option value="crossfade">Crossfade</option><option value="classic">Classic</option><option value="none">None</option></select></label>
       <label class="select-setting">Thumbnails <select name="thumbnails"><option value="filmstrip">Filmstrip</option><option value="classic">Classic</option><option value="hidden">Hidden on open</option><option value="off">Off</option></select></label>
@@ -251,10 +263,10 @@ function formControls(): string {
       <label class="select-setting">Auto-hide timer <select name="idle"><option value="off">Off</option><option value="short">1.6 seconds</option><option value="default">3.5 seconds</option></select></label>
       <label class="select-setting">Wheel action <select name="wheel"><option value="zoom">Zoom</option><option value="pan">Pan</option><option value="slide">Change slide</option><option value="close">Close</option><option value="off">Off</option></select></label>
       <label class="select-setting">Photo click <select name="click"><option value="">Default</option><option value="iterateZoom">Zoom levels</option><option value="toggleCover">Fill viewer</option><option value="next">Next image</option><option value="off">Off</option></select></label>
-    </div>
-    <div class="settings-fields">
       <label class="select-setting">Initial size <select name="initial-size"><option value="">Default</option><option value="fit">Fit</option><option value="cover">Cover</option><option value="full">Original</option><option value="max">Maximum</option></select></label>
       <label class="select-setting">Slideshow <select name="slideshow"><option value="manual">Manual start</option><option value="open">Start on opening</option><option value="slide">Progress on slide</option><option value="hidden">Hide progress</option></select></label>
+    </div>
+    <div class="settings-fields">
       ${siteCheckbox('mouse', 'Follow pointer')}
       ${siteCheckbox('swipe-to-close', 'Swipe to close', true)}
       ${siteCheckbox('keyboard', 'Keyboard shortcuts', true)}
@@ -266,17 +278,26 @@ function formControls(): string {
 function mountMedia(root: HTMLElement, slug: string, assetBase: string): void {
   const media = `${assetBase}media/`;
   if (slug === 'dialogs') {
-    root.innerHTML = `<div class="demo-action-grid">
-      <a class="site-button" href="#field-form" data-air-lightbox data-air-type="inline">Open inline form</a>
-      <a class="site-button" href="#field-form" data-air-lightbox data-air-type="inline" data-air-mode="clone">Open a copy</a>
-      <a class="site-button" href="#field-form" data-air-lightbox data-air-type="inline" data-keep-scrollbar>Open and keep scrollbar</a>
-      <a class="site-button" href="#field-form" data-air-lightbox data-air-type="inline" data-content-close-off>Use the form’s Close</a>
-      <button class="site-button" type="button" data-html-demo>Open generated HTML</button>
-      <a class="site-button" href="${media}field-notes.html" data-air-lightbox data-air-type="ajax" data-air-filter="#lake-note">Load HTML fragment</a>
-      <a class="site-button" href="${media}missing.html" data-air-lightbox data-air-type="ajax">Try a failed request</a>
+    root.innerHTML = `<div class="demo-controls">
+      <label>Close button <select name="closeButtonPosition">
+        <option value="outside">Outside</option>
+        <option value="inside">Inside</option>
+      </select></label>
+      ${siteCheckbox('swipe-to-close', 'Swipe to close', true)}
+    </div>
+    <div class="demo-action-grid">
+      <a class="site-button" href="#field-form" data-air-lightbox data-air-type="inline">${siteIcon('form')}Open inline form${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="#field-form" data-air-lightbox data-air-type="inline" data-air-mode="clone">${siteIcon('copy')}Open a copy${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="#field-form" data-air-lightbox data-air-type="inline" data-keep-scrollbar>${siteIcon('lightbox')}Open and keep scrollbar${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="#field-form" data-air-lightbox data-air-type="inline" data-content-close-off>${siteIcon('form')}Use the form’s Close${siteIcon('arrow-up-right', 16)}</a>
+      <button class="site-button" type="button" data-html-demo>${siteIcon('code')}Open generated HTML${siteIcon('arrow-up-right', 16)}</button>
+      <a class="site-button" href="#trail-journal" data-air-lightbox data-air-type="inline" data-air-height="460">${siteIcon('document')}Read a long note${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="${media}field-notes.html" data-air-lightbox data-air-type="ajax" data-air-filter="#lake-note">${siteIcon('document')}Load HTML fragment${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="${media}missing.html" data-air-lightbox data-air-type="ajax" data-air-filter="#missing-note">${siteIcon('error')}Try a failed request${siteIcon('arrow-up-right', 16)}</a>
     </div>
     <section id="field-form" hidden>
       <h2>Record an observation</h2>
+      <p>What changed between shots? Write down one detail you would like to look for next time.</p>
       <label for="field-observation">Observation <input id="field-observation" type="text" name="observation"></label>
       <div class="site-actions">
         <a class="site-button" href="#field-note" data-air-demo-note data-air-type="inline" data-air-mode="clone">Open photography note</a>
@@ -286,14 +307,43 @@ function mountMedia(root: HTMLElement, slug: string, assetBase: string): void {
     <section id="field-note" hidden>
       <h2>A note on light</h2>
       <p>Early sunlight makes the water appear darker than the sky above it.</p>
+      <p>Try taking a second frame from a lower angle. Watch where the reflection of the ridge meets the reeds.</p>
       <button class="site-button" type="button" data-air-close>Close note</button>
-    </section>`;
+    </section>
+    <article id="trail-journal" hidden>
+      <h2>Morning on the north shore</h2>
+      <p>We reached the jetty before sunrise. The water was still enough to see the last few stars between the planks.</p>
+      <p>I set the tripod on the bank. Every step on the boards sent a small wave through the reflection of the trees.</p>
+      <h3>First light</h3>
+      <p>For a few minutes the only patch of colour was a thin copper line on the ridge. I left most of the sky out of the picture and kept the line near the top.</p>
+      <p>Then a breeze came across the lake. The line broke into a hundred bright pieces and the reflection was gone.</p>
+      <h3>Along the path</h3>
+      <p>Beyond the bend, a stand of birches sheltered a small inlet. The lake was calm here. I took the camera off the tripod and crouched beside a fallen trunk.</p>
+      <p>From that height the tip of a branch touched the reflection of the summit. A step to the left opened a narrow strip of water between them.</p>
+      <h3>Back at the jetty</h3>
+      <p>By the time we got back, sunlight had reached the boards. A pair of wet footprints led from the ladder to a neatly folded towel.</p>
+      <p>I took one last picture and put the camera away. On the way home, that was the frame I kept thinking about.</p>
+    </article>`;
+    styleSelects(root);
+    const position = root.querySelector<HTMLSelectElement>('[name="closeButtonPosition"]')!;
+    const swipe = root.querySelector<HTMLInputElement>('[name="swipe-to-close"]')!;
+    const dialogOptions = (): AirLightboxOptions => ({
+      closeButtonPosition: position.value === 'inside' ? 'inside' : 'outside',
+      dragToClose: swipe.checked,
+    });
+    AirLightbox.bind(root, dialogOptions);
+    AirLightbox.bind(root, '[data-keep-scrollbar]', () => ({ ...dialogOptions(), hideScrollbar: false }));
+    AirLightbox.bind(root, '[data-content-close-off]', () => ({ ...dialogOptions(), closeButton: false }));
+    AirLightbox.bind(document, '[data-air-demo-note]', dialogOptions);
     root.querySelector<HTMLButtonElement>('[data-html-demo]')!.addEventListener('click', event => {
-      AirLightbox.show([{ type: 'html', src: '<h2>Observation checklist</h2><p>Record the time, the weather, and the light.</p>' }], {
-        trigger: event.currentTarget as HTMLButtonElement, transition: 'fade',
+      AirLightbox.show([{ type: 'html', src: `<h2>Observation checklist</h2>
+        <p>Start with the time and the place. A landmark near the camera will help you find the same spot again.</p>
+        <p>Describe the light. Where did the first shadows fall? Which part of the landscape stayed in shade the longest?</p>
+        <p>Finish with one idea for the next visit. You might arrive earlier or try the view from the opposite bank.</p>` }], {
+        ...dialogOptions(), trigger: event.currentTarget as HTMLButtonElement, transition: 'fade',
       });
     });
-    AirLightbox.bind(document, '[data-air-demo-note]');
+    return;
   } else {
     const trailNote = 'data:text/html;charset=utf-8,' + encodeURIComponent(`<!doctype html>
       <html lang="en">
@@ -320,52 +370,29 @@ function mountMedia(root: HTMLElement, slug: string, assetBase: string): void {
       </main>
       </html>`);
     root.innerHTML = `<div class="demo-action-grid">
-      <a class="site-button" href="${media}lake-study.mp4" data-air-lightbox data-air-poster="${assetBase}photographs/still-water.webp">Play local video</a>
-      <a class="site-button" href="${media}ambient-study.mp3" data-air-lightbox data-air-thumb="${assetBase}photographs/still-water.webp">Play ambient audio</a>
-      <a class="site-button" href="${media}field-notes.pdf" data-air-lightbox>Open PDF</a>
-      <a class="site-button" href="${media}field-notes.html" data-air-lightbox data-air-type="iframe" data-air-width="680" data-air-title="Alpine field notes">Open local iframe</a>
-      <a class="site-button" href="${media}field-notes.html" data-air-lightbox data-air-type="iframe" data-air-width="680" data-air-height="360" data-air-preload="false" data-air-title="Alpine field notes">Show iframe immediately</a>
-      <a class="site-button" href="${trailNote}" data-air-lightbox data-air-sandbox="" data-air-title="Trail note">Open generated iframe</a>
-      <a class="site-button" href="https://www.google.com/maps/search/?api=1&amp;query=K%C3%B6nigssee%2C+Germany" data-air-lightbox data-air-caption="Königssee, Germany">Open Google Maps</a>
-      <a class="site-button" href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" data-air-lightbox>Open YouTube</a>
-      <a class="site-button" href="https://player.vimeo.com/video/582518956?dnt=1&amp;muted=1" data-air-lightbox data-air-title="Longboard Family on Vimeo">Open Vimeo</a>
-      <a class="site-button primary-button" href="${assetBase}photographs/still-water.webp" data-air-lightbox="mixed-media" data-air-caption="Still water">Open mixed gallery</a>
+      <a class="site-button" href="${media}lake-study.mp4" data-air-lightbox data-air-poster="${assetBase}photographs/still-water.webp">${siteIcon('video')}Play local video${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="${media}ambient-study.mp3" data-air-lightbox data-air-thumb="${assetBase}photographs/still-water.webp">${siteIcon('audio')}Play ambient audio${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="${media}field-notes.pdf" data-air-lightbox>${siteIcon('document')}Open PDF${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="${media}field-notes.html" data-air-lightbox data-air-type="iframe" data-air-width="680" data-air-title="Alpine field notes">${siteIcon('frame')}Open local iframe${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="${media}field-notes.html" data-air-lightbox data-air-type="iframe" data-air-width="680" data-air-height="360" data-air-preload="false" data-air-title="Alpine field notes">${siteIcon('frame')}Show iframe immediately${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="${trailNote}" data-air-lightbox data-air-sandbox="" data-air-title="Trail note">${siteIcon('code')}Open generated iframe${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="https://www.google.com/maps/search/?api=1&amp;query=K%C3%B6nigssee%2C+Germany" data-air-lightbox data-air-caption="Königssee, Germany">${siteIcon('map')}Open Google Maps${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" data-air-lightbox>${siteIcon('play')}Open YouTube${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="https://player.vimeo.com/video/582518956?dnt=1&amp;muted=1" data-air-lightbox data-air-title="Longboard Family on Vimeo">${siteIcon('play')}Open Vimeo${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button primary-button" href="${assetBase}photographs/still-water.webp" data-air-lightbox="mixed-media" data-air-caption="Still water">${siteIcon('carousel')}Open mixed gallery${siteIcon('arrow-up-right', 16)}</a>
       <a href="${media}lake-study.mp4" data-air-lightbox="mixed-media" data-air-caption="Lake study" hidden>Video</a>
       <a href="${media}field-notes.pdf" data-air-lightbox="mixed-media" data-air-caption="Field notes" hidden>PDF</a>
     </div>`;
   }
   AirLightbox.bind(root);
-  if (slug === 'dialogs') {
-    AirLightbox.bind(root, '[data-keep-scrollbar]', { hideScrollbar: false });
-    AirLightbox.bind(root, '[data-content-close-off]', { closeButton: false });
-  }
 }
 
 function mountPanzoom(root: HTMLElement, slug: string, assetBase: string): void {
   const toolbar = { display: ['zoomIn', 'zoomOut', 'rotateCW', 'reset', 'toggleFS'], label: 'Panzoom controls' } as const;
   if (slug === 'panzoom-pins') {
-    root.innerHTML = `<div class="inline-panzoom inline-plan" role="group" aria-label="Community library plan">
-      <div class="inline-plan-surface" data-air-panzoom-content>
-        <div class="plan-reading">Reading room</div>
-        <div class="plan-garden">Courtyard</div>
-        <div class="plan-entry">Entrance</div>
-      </div>
-      <button class="plan-pin" type="button" data-air-panzoom-pin data-x="31%" data-y="30%" aria-label="Reading room details" aria-controls="floor-details">${siteIcon('panzoom', 19)}</button>
-      <button class="plan-pin" type="button" data-air-panzoom-pin data-x="72%" data-y="70%" aria-label="Courtyard details" aria-controls="floor-details">${siteIcon('panzoom', 19)}</button>
-    </div>
-    <p id="floor-details" aria-live="polite">Select a pin to read room details.</p>`;
-    new AirPanzoom(root.querySelector<HTMLElement>('.inline-plan')!, {
-      width: 660, height: 420, maxScale: 3, click: false, pins: true,
-      toolbar: { ...toolbar, display: [...toolbar.display] },
-    });
-    const descriptions = [
-      'Reading room · Open shelves and space for quiet study.',
-      'Courtyard · An outdoor reading area behind the east entrance.',
-    ];
-    const details = root.querySelector('#floor-details')!;
-    root.querySelectorAll('.plan-pin').forEach((pin, index) => {
-      pin.addEventListener('click', () => { details.textContent = descriptions[index]; });
-    });
+    root.innerHTML = `<div class="inline-panzoom inline-plan" role="group" aria-label="Community library plan"></div>
+      <p class="floor-details" id="floor-details" aria-live="polite">Select a room to explore the ground floor.</p>`;
+    mountLibraryPlan(root.querySelector('.inline-plan')!, root.querySelector('#floor-details')!, assetBase + 'media/library-plan.svg');
     return;
   }
 
@@ -429,7 +456,7 @@ export function mountDemo(root: HTMLElement, slug: string, assetBase: string): v
     return `${assetBase}photographs/${file}${size}.webp`;
   }
   function thumbnail(photo: typeof photographs[number]): string {
-    return `<img src="${asset(photo.file, '-small')}" alt="${photo.alt}" width="420" height="279">`;
+    return `<img src="${asset(photo.file, slug === 'composition' ? '' : '-small')}" alt="${photo.alt}" width="420" height="279">`;
   }
   function link(photo: typeof photographs[number], group = '', attributes = ''): string {
     return `<a class="photo" href="${asset(photo.file)}" data-air-lightbox="${group}" data-air-caption="${photo.caption}" ${attributes}>
@@ -480,10 +507,10 @@ export function mountDemo(root: HTMLElement, slug: string, assetBase: string): v
 
   if (slug === 'composition') {
     root.innerHTML = `<div class="composition-track inline-carousel" aria-label="Alpine photographs">${photographs.map(photo => link(photo, 'carousel-photos')).join('')}</div>
-      <div class="demo-controls"><button class="site-button primary-button" type="button">Open selected photograph</button><output aria-live="polite"></output></div>`;
+      <div class="demo-controls composition-actions"><button class="site-button primary-button" type="button">${siteIcon('expand', 16)}Open selected photograph</button><output aria-live="polite"></output></div>`;
     const track = root.querySelector<HTMLElement>('.composition-track')!;
     const carousel = new AirCarousel(track, {
-      slidesPerPage: 1, transition: 'slide', infinite: false, dots: true,
+      slidesPerPage: 1, transition: 'slide', infinite: false, dots: false,
       navigation: {
         previousTemplate: siteIcon('chevron-left'), nextTemplate: siteIcon('chevron-right'),
       },

@@ -1,0 +1,31 @@
+.scroll-demo { position: relative; }
+.scroll-demo [data-scroll-toggle] { position: absolute; z-index: 1; top: 12px; right: 12px; }
+.scroll-strip {
+  --air-carousel-gap: 10px;
+  --air-carousel-slide-size: 41%;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-block: 16px 10px;
+}
+.scroll-strip a { display: block; border-radius: 10px; overflow: hidden; }
+.scroll-strip img { display: block; width: 100%; height: clamp(196px, 24vw, 320px); object-fit: cover; }
+.scroll-strip a:focus-visible { outline: 3px solid white; outline-offset: -6px; }
+[data-scroll-toggle] {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #dfe1e6;
+  background: white;
+  color: #141518;
+  cursor: pointer;
+}
+[data-scroll-toggle]:hover { background: #f2f2f3; }
+[data-scroll-toggle]:not([data-playing="false"]) .site-icon-play,
+[data-scroll-toggle][data-playing="false"] .site-icon-pause { display: none; }
+@media (max-width: 700px) {
+  .scroll-strip { --air-carousel-slide-size: 76%; --air-carousel-gap: 7px; }
+}

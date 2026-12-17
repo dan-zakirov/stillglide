@@ -5,6 +5,12 @@
   "type": "module",
   "license": "MIT",
   "description": "A TypeScript lightbox, carousel, and panzoom library for the web.",
+  "homepage": "https://dan-zakirov.github.io/stillglide/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dan-zakirov/stillglide.git"
+  },
+  "bugs": "https://github.com/dan-zakirov/stillglide/issues",
   "main": "./dist/esm/index.js",
   "types": "./dist/esm/index.d.ts",
   "files": [
@@ -26,9 +32,18 @@
       "types": "./dist/esm/lightbox.d.ts",
       "import": "./dist/esm/lightbox.js"
     },
+    "./lightbox-image": {
+      "types": "./dist/esm/lightbox-image.d.ts",
+      "import": "./dist/esm/lightbox-image.js"
+    },
+    "./lightbox-image.css": "./dist/lightbox-image.css",
     "./carousel": {
       "types": "./dist/esm/carousel.d.ts",
       "import": "./dist/esm/carousel.js"
+    },
+    "./autoscroll": {
+      "types": "./dist/esm/autoscroll.d.ts",
+      "import": "./dist/esm/autoscroll.js"
     },
     "./panzoom": {
       "types": "./dist/esm/panzoom.d.ts",
@@ -44,6 +59,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "npm run build && node scripts/build-pages.mjs",
+    "check:pages": "node scripts/check-pages.mjs",
     "build:library": "tsc -p tsconfig.build.json && node scripts/build-library.mjs",
     "preview": "vite preview",
     "test": "playwright test",
@@ -56,6 +73,7 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
     "highlight.js": "11.12.0",
+    "lightningcss": "1.33.0",
     "lucide": "1.89.0",
     "typescript": "5.9.3",
     "vite": "8.4.2"

@@ -4,20 +4,17 @@ import { code } from './docs-guides';
 import { copyLabel, siteIcon } from './docs-icons';
 import { highlightCode } from './site-highlight';
 
-const existing = {
-  dialogs: { name: 'media', anchor: '', api: 'methods-show' },
-  media: { name: 'media', anchor: '', api: 'plugins' },
-  'carousel-layout': { name: 'carousel', anchor: '#layout-title', api: 'slidesPerPage' },
-  'carousel-data': { name: 'carousel', anchor: '#data-title', api: 'preload' },
-  'carousel-motion': { name: 'carousel', anchor: '#photographs-title', api: 'transition' },
-  'panzoom-photo': { name: 'panzoom', anchor: '#landscape', api: 'panMode' },
-  'panzoom-pins': { name: 'panzoom', anchor: '#floor-plan', api: 'plugins' },
-} as const;
+const relatedOptions: Partial<Record<Demo['slug'], string>> = {
+  dialogs: 'closeButtonPosition', media: 'plugins', 'carousel-layout': 'slidesPerPage',
+  'carousel-data': 'preload', 'carousel-motion': 'transition', 'panzoom-photo': 'panMode',
+  'panzoom-pins': 'plugins', 'carousel-cards': 'slidesPerPage', history: 'hash',
+  gestures: 'toolbar', composition: 'methods-slideTo',
+};
 
 const instructions: Record<Exclude<Demo['slug'], 'carousel-cards'>, string> = {
   photos: 'Open the single image, or browse either gallery with arrow keys, swipes, and thumbnails. Try opening the first gallery from its cover or jump straight to the second frame.',
   gestures: 'Choose settings before opening any photograph. Swipe up or down at fit scale, then pinch to zoom and drag to pan. Set the slideshow to start on opening, or move its progress indicator from the toolbar to the active slide.',
-  dialogs: 'Open the inline form and type a note. Open and close the photography note to return to the form. Open a copy to edit a separate draft, or load a filtered HTML fragment.',
+  dialogs: 'Open a form or read the long note. On a touchscreen, scroll through the text. To close the window, swipe down at the top or up at the end.',
   media: 'Open the local film, iframe, and PDF. In a gallery, the local film pauses on slide change and returns to the same position. Use Open source in the viewer when a provider embed fails.',
   history: 'Open the second frame from its named URL. Change frames, then use Back or Forward and watch the current item follow browser history.',
   'carousel-layout': 'Resize the window to see the track change between three cards per page and one. Drag or use the arrows to browse either layout.',
@@ -74,21 +71,13 @@ function carouselExample(slug: string): string {
   return `<div data-carousel-example="${slug}"></div>`;
 }
 
-function frame(slug: Demo['slug']): (typeof existing)[keyof typeof existing] | undefined {
-  return slug in existing ? existing[slug as keyof typeof existing] : undefined;
-}
-
-export function demoPage(demo: Demo, url: LinkTo, asset: LinkTo): Page {
-  const sample = frame(demo.slug);
-  const api = sample?.api ?? (demo.slug === 'carousel-cards' ? 'slidesPerPage' : demo.slug === 'history' ? 'hash' : demo.slug === 'gestures' ? 'toolbar' : demo.slug === 'composition' ? 'methods-slideTo' : 'startIndex');
-  const src = sample ? asset(`examples/${sample.name}.html${sample.anchor}`) : '';
-  const sampleName = sample?.name === 'media' ? 'media' : sample?.name === 'panzoom' ? 'Panzoom' : 'Carousel';
+export function demoPage(demo: Demo, url: LinkTo): Page {
+  const api = relatedOptions[demo.slug] ?? 'startIndex';
   const carousel = carouselSections[demo.slug];
   const examples = demo.slug === 'carousel-cards' ? cardExamples.map(example => ({
     id: example.id, title: example.title, html: `<p>${example.instruction}</p>${cardExample(example.kind)}`,
   })) : [
-    { id: 'preview', title: carousel?.preview ?? 'Try it', html: `<p>${instructions[demo.slug]}</p><div id="live-example"></div>
-      ${sample ? `<p><a href="${src}">Open the full ${sampleName} examples</a></p>` : ''}` },
+    { id: 'preview', title: carousel?.preview ?? 'Try it', html: `<p>${instructions[demo.slug]}</p><div id="live-example"></div>` },
     ...(carousel?.examples.map(example => ({
       id: example.id, title: example.title, html: `<p>${example.instruction}</p>${carouselExample(example.slug)}`,
     })) ?? []),
@@ -98,10 +87,14 @@ export function demoPage(demo: Demo, url: LinkTo, asset: LinkTo): Page {
     description: demo.description,
     sections: [
       ...examples,
-      { id: 'source', title: 'Source files', html: `<details class="source" data-demo-source><summary>${siteIcon('chevron')} View and download source</summary><div class="source-body" aria-live="polite"></div></details>` },
-      { id: 'settings', title: 'Related settings', html: `<p><a href="${url(`api/${demo.module}/#${api}`)}">API and settings</a> · <a href="${url(`guide/${demo.module}/`)}">Module guide</a></p><p>Scenarios ${demo.ids}</p>` },
+      { id: 'source', title: 'Source files', html: sourcePanel() },
+      { id: 'settings', title: 'Related settings', html: `<p><a href="${url(`api/${demo.module}/#${api}`)}">API and settings</a> · <a href="${url(`guide/${demo.module}/`)}">Module guide</a></p>` },
     ],
   };
+}
+
+export function sourcePanel(): string {
+  return `<details class="source" data-demo-source><summary>${siteIcon('chevron')} View and download source</summary><div class="source-body" aria-live="polite"></div></details>`;
 }
 
 const sources = [
@@ -166,6 +159,10 @@ export async function activateDemo(demo: Demo, assetBase: string): Promise<void>
       console.error(error);
     }
   }
+  enableSource(demo);
+}
+
+export function enableSource(demo: Demo): void {
   const details = document.querySelector<HTMLDetailsElement>('[data-demo-source]')!;
   const content = details.querySelector<HTMLElement>('.source-body')!;
   let loading = false;
@@ -178,10 +175,12 @@ export async function activateDemo(demo: Demo, assetBase: string): Promise<void>
         ? { path: 'site/docs-card-carousels.ts', read: () => import('./docs-card-carousels.ts?raw') }
         : { path: 'site/docs-live.ts', read: () => import('./docs-live.ts?raw') };
       const entries = [
-        ...await Promise.all([liveSource, ...sources].map(async file => ({ path: file.path, source: (await file.read()).default }))),
         { path: 'index.html', source: bootstrap(demo) },
+        ...await Promise.all([liveSource, ...sources, ...(demo.slug === 'carousel-cards' ? [] : [
+          { path: 'site/library-plan.ts', read: () => import('./library-plan.ts?raw') },
+        ])].map(async file => ({ path: file.path, source: (await file.read()).default }))),
       ];
-      content.innerHTML = `<p>Save the files in one directory. Copy <code>photographs/</code> and <code>media/</code> from the root of the static Stillglide build into a <code>public/</code> folder in that directory. Place the local package archive next to <code>index.html</code> and run:</p>
+      content.innerHTML = `<p>Save all files beside index.html. Use the downloaded filenames without the <code>site/</code> prefix. Copy <code>photographs/</code> and <code>media/</code> from the root of the static Stillglide build into a <code>public/</code> folder in that directory. Place the local package archive next to <code>index.html</code> and run:</p>
         ${code(`npm install ./${__STILLGLIDE_NAME__}-${__STILLGLIDE_VERSION__}.tgz lucide@1.89.0
 npm install --save-dev --save-exact vite@8.4.2
 npx vite --host 127.0.0.1`, 'bash')}` + entries.map((file, index) => `<div class="source-header">
@@ -228,4 +227,5 @@ npx vite --host 127.0.0.1`, 'bash')}` + entries.map((file, index) => `<div class
   };
   window.addEventListener('hashchange', showSource);
   showSource();
+  void load();
 }

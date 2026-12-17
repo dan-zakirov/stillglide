@@ -1,0 +1,97 @@
+html:has(.air-image-lightbox[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.air-image-lightbox::backdrop { background: transparent; }
+
+.air-image-lightbox[open] {
+  --air-shade: rgb(12 14 18 / .89);
+  --air-caption-background: rgb(20 22 27 / .88);
+  --air-caption-color: #fff;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  gap: 10px;
+  overflow: hidden;
+  border: none;
+  background: var(--air-shade);
+  color: var(--air-caption-color);
+  font: 15px/1.45 system-ui, sans-serif;
+}
+
+.air-image-lightbox[data-backdrop="white"] {
+  --air-shade: #fff;
+  --air-caption-background: #f3f4f6;
+  --air-caption-color: #1b1f26;
+  --air-control-background: rgb(255 255 255 / .96);
+  --air-control-border: #dfe2e6;
+  --air-control-hover: #f1f2f4;
+}
+.air-image-lightbox[data-backdrop="blur"] {
+  --air-shade: rgb(16 19 24 / .38);
+  -webkit-backdrop-filter: blur(var(--air-blur, 20px));
+  backdrop-filter: blur(var(--air-blur, 20px));
+}
+
+.air-image-tools {
+  display: flex;
+  justify-self: end;
+  gap: 8px;
+}
+.air-image-tools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--air-control-border, rgb(255 255 255 / .2));
+  border-radius: 50%;
+  color: var(--air-control-color, var(--air-caption-color));
+  background: var(--air-control-background, rgb(26 29 35 / .82));
+  box-shadow: 0 1px 4px rgb(0 0 0 / .09);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .air-image-tools button:enabled:hover { background: var(--air-control-hover, rgb(52 56 63 / .94)); }
+}
+.air-image-tools button:disabled { opacity: .4; cursor: default; }
+.air-image-tools button:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+.air-image-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.air-image-stage:not(.air-panzoom) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.air-image-stage:not(.air-panzoom) img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.air-image-lightbox > p, .air-image-stage > span {
+  justify-self: center;
+  box-sizing: border-box;
+  max-width: min(100%, 70ch);
+  max-height: 24dvh;
+  margin: 0;
+  padding: 7px 14px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+  text-align: center;
+  background: var(--air-caption-background);
+  color: var(--air-caption-color);
+}

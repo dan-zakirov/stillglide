@@ -8,23 +8,21 @@
     <style>
       .carousel-examples { width: min(100% - 2rem, 69rem); margin-inline: auto; padding-block-end: 4rem; }
       .carousel-header { display: flex; padding-block: 1.2rem; border-bottom: 1px solid #ccc9c2; }
-      .carousel-examples h1 { margin-block: 1.7rem 0.6rem; font-size: clamp(2.5rem, 7vw, 5rem); letter-spacing: -0.07em; line-height: 1; }
-      .carousel-examples h2 { font-size: clamp(1.6rem, 4vw, 2.45rem); letter-spacing: -0.045em; margin: 0; line-height: 1.1; }
+      .carousel-examples h1 { margin-block: 1.7rem 0.6rem; font: 400 clamp(44px, 6vw, 76px)/1.08 var(--serif); letter-spacing: -.04em; }
+      .carousel-examples h2 { font: 400 clamp(1.6rem, 4vw, 2.45rem)/1.1 var(--serif); letter-spacing: -.035em; margin: 0; line-height: 1.1; }
       .carousel-examples > p { max-inline-size: 41rem; }
       .carousel-demo { margin-block-start: 2rem; }
       .carousel-example-divider { margin-block-start: 3.75rem; padding-block-start: 1.5rem; border-top: 1px solid #ccc9c2; }
       .carousel-toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: end; margin-block: 1rem; }
       .carousel-toolbar label { display: grid; gap: 0.2rem; font-size: 0.875rem; }
       .carousel-toolbar label:has(input[type="checkbox"]) { display: flex; flex-direction: row; align-items: center; min-block-size: 2.75rem; }
-      .carousel-toolbar select, .carousel-toolbar input[type="number"], .carousel-toolbar button {
-        min-block-size: 2.75rem; border: 1px solid #d5d5da; border-radius: 999px; padding-inline: 0.8rem;
-        background: transparent; color: inherit; font: inherit;
-      }
+      .carousel-toolbar select, .carousel-toolbar input[type="number"] { min-height: 44px; }
+      .carousel-toolbar .site-checkbox { gap: 8px; }
       .carousel-toolbar input[type="number"] { inline-size: 5rem; }
-      .carousel-toolbar output { margin-inline-start: auto; align-self: center; font-variant-numeric: tabular-nums; }
+      .carousel-toolbar output { margin-inline-start: auto; line-height: 44px; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
       .carousel-demo figure img { display: block; inline-size: 100%; aspect-ratio: 2.55; max-block-size: 43vh; object-fit: cover; background: #d7dddc; }
-      .carousel-demo figure figcaption { padding-block-start: 0.4rem; min-block-size: 2rem; }
-      #photo-carousel { --photo-height: clamp(12rem, 27vw, 23rem); display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; align-items: center; gap: .35rem; }
+      .carousel-demo figure figcaption { display: flex; align-items: center; padding-right: 60px; min-height: 54px; font-size: .925rem; font-weight: 500; }
+      #photo-carousel { container-type: inline-size; --photo-height: clamp(12rem, 27vw, 23rem); display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: .35rem; }
       #photo-carousel > .air-carousel__viewport { grid-area: 1 / 1 / 2 / -1; }
       #photo-carousel figure img { block-size: var(--photo-height); max-block-size: none; border-radius: 14px; }
       #photo-carousel > .air-carousel__navigation {
@@ -33,24 +31,36 @@
       }
       #photo-carousel > .air-carousel__navigation > button { --air-carousel-control-surface: #fffffff0; --air-carousel-control-hover: #fff; pointer-events: auto; }
       #photo-carousel > .air-carousel__dots { grid-area: 2 / 2; align-self: center; }
-      #photo-carousel > .air-carousel__autoplay { grid-area: 2 / 3; justify-self: end; align-self: center; margin: 0; }
-      #photo-carousel > .air-carousel__thumbnails { grid-area: 3 / 1 / 4 / -1; width: min(100%, 29rem); margin-inline: auto; }
-      #photo-carousel > .air-carousel__progress { grid-area: 4 / 1 / 5 / -1; margin-block-start: 0.5rem; }
+      #photo-carousel > .air-carousel__autoplay { grid-area: 1 / 3; justify-self: end; align-self: end; z-index: 1; margin: 0 0 5px; }
+      #photo-carousel > .air-carousel__thumbnails { grid-area: 2 / 1 / 3 / -1; width: min(100%, 29rem); margin: 0 auto; }
+      #photo-carousel > .air-carousel__progress { grid-area: 1 / 1 / 2 / -1; align-self: start; margin: calc(var(--photo-height) - 8px) 18px 0; color: #fff; z-index: 1; }
       #layout-carousel { --air-carousel-gap: 12px; --air-carousel-slide-size: calc((100% - 24px) / 3); }
       #layout-carousel[data-air-axis="y"] { --air-carousel-slide-size: 108px; --air-carousel-height: 348px; }
-      .carousel-note { display: grid; gap: 0.25rem; min-block-size: 6rem; padding: 1rem; border-radius: 0.25rem; background: #e7e5df; }
+      .carousel-note { display: grid; gap: 0.25rem; min-block-size: 6rem; padding: 1rem; border-radius: 14px; background: #e7e5df; }
       .carousel-note strong { font-size: 1.2rem; }
       .carousel-note span { font-size: 0.875rem; color: #484b48; }
       .carousel-note:nth-child(3n + 2) { background: #e0e8e4; }
       .carousel-note:nth-child(3n) { background: #ebe2d5; }
+      #layout-carousel, #data-carousel { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 12px; align-items: center; }
+      :is(#layout-carousel, #data-carousel) > .air-carousel__viewport { grid-column: 1 / -1; }
+      :is(#layout-carousel, #data-carousel) > .air-carousel__dots { grid-area: 2 / 1; justify-content: start; }
+      :is(#layout-carousel, #data-carousel) > .air-carousel__navigation { grid-area: 2 / 2; margin: 0; }
       #data-carousel { --air-carousel-gap: 12px; --air-carousel-slide-size: calc((100% - 12px) / 2); }
-      #data-carousel article { padding: 1rem; background: #e7e5df; border-radius: 0.25rem; }
-      #data-carousel article img { display: block; inline-size: 100%; aspect-ratio: 2; object-fit: cover; margin-block-end: 0.5rem; }
+      #data-carousel article { padding: 1rem; background: var(--fog); border: 1px solid var(--line); border-radius: 16px; }
+      #data-carousel article img { display: block; inline-size: 100%; aspect-ratio: 2; object-fit: cover; margin-block-end: 0.75rem; border-radius: 10px; }
       :where(.carousel-examples a, .carousel-examples button, .carousel-examples input, .carousel-examples select, .air-carousel):focus-visible {
         outline: 2px solid #285a55; outline-offset: 3px;
       }
       .carousel-examples :is(input, select):focus-visible { outline-offset: -2px; }
       @media (max-width: 39rem) {
+        .carousel-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .carousel-toolbar label { min-width: 0; gap: 6px; }
+        .carousel-toolbar .site-select { grid-template-columns: minmax(0, 1fr); }
+        .carousel-toolbar .site-select select { padding-inline: 8px 26px; }
+        .carousel-toolbar .site-select svg { right: 7px; }
+        .carousel-toolbar button { font-size: 13px; padding-inline: 8px; }
+        .carousel-toolbar output { line-height: 1.4; align-self: center; }
+        .carousel-toolbar:has(#layout-page, #virtual-count) output { grid-column: 1 / -1; margin: 0; }
         #layout-carousel[data-air-axis="x"], #data-carousel { --air-carousel-slide-size: 100%; }
         .carousel-demo figure img { aspect-ratio: 1.35; }
         .carousel-toolbar output { margin-inline-start: 0; }
@@ -60,18 +70,18 @@
   </head>
   <body>
     <main class="carousel-examples">
-      <header class="carousel-header"><a href="../">Stillglide</a></header>
-      <h1>AirCarousel</h1>
+      <header class="carousel-header example-nav"><a href="../">Stillglide</a><a href="../v/0.1.0/guide/carousel/">Carousel guide</a></header>
+      <h1>Carousel</h1>
       <p>Scroll through the alpine photographs, then change how the track groups, moves and loads its slides.</p>
 
       <section class="carousel-demo" aria-labelledby="photographs-title">
         <h2 id="photographs-title">Alpine photographs</h2>
         <div class="carousel-toolbar">
           <label>Transition
-            <select id="transition"><option>slide</option><option>fade</option><option>crossfade</option><option>classic</option><option>none</option><option>custom</option></select>
+          <select id="transition"><option value="slide">Slide</option><option value="fade">Fade</option><option value="crossfade">Crossfade</option><option value="classic">Classic</option><option value="none">None</option><option value="custom">Custom</option></select>
           </label>
           <label>Thumbnails
-            <select id="thumbs"><option>modern</option><option>classic</option><option>off</option></select>
+          <select id="thumbs"><option value="modern">Modern</option><option value="classic">Classic</option><option value="off">Off</option></select>
           </label>
           <label><input id="loop" type="checkbox" checked /> Loop</label>
           <output id="photos-page" aria-live="polite"></output>
@@ -124,9 +134,9 @@
         <h2 id="data-title">Virtual slides</h2>
         <div class="carousel-toolbar">
           <label>Slide <input id="jump-index" type="number" min="1" value="36" /></label>
-          <button type="button" id="jump">Go to slide</button>
-          <button type="button" id="add-slide">Insert before current</button>
-          <button type="button" id="remove-slide">Remove current</button>
+          <button class="site-button" type="button" id="jump">Go to slide</button>
+          <button class="site-button" type="button" id="add-slide">Insert before current</button>
+          <button class="site-button" type="button" id="remove-slide">Remove current</button>
           <output id="virtual-count" aria-live="polite"></output>
         </div>
         <div id="data-carousel" aria-label="Field observations"></div>

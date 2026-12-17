@@ -188,12 +188,19 @@ test('individual captions follow neighboring photos during a held swipe', async 
   await page.mouse.move(start - viewport.width * 0.65, y, { steps: 7 });
   await expect(viewer.locator('.air-count')).toHaveText('1 / 2');
   await expect(caption).toBeInViewport();
-  const gap = await caption.evaluate(element => {
-    const image = element.closest('.air-slide')!.querySelector('img')!.getBoundingClientRect();
-    return element.getBoundingClientRect().top - image.bottom;
+  const layout = await caption.evaluate(element => {
+    const slide = element.closest('.air-slide')!;
+    const image = slide.querySelector('img')!.getBoundingClientRect();
+    const label = element.getBoundingClientRect();
+    return {
+      overlap: image.bottom - label.top,
+      offset: label.left + label.width / 2 - (image.left + image.width / 2),
+      bottom: slide.getBoundingClientRect().bottom - label.bottom,
+    };
   });
-  expect(gap).toBeGreaterThanOrEqual(-1);
-  expect(gap).toBeLessThan(4);
+  expect(layout.overlap).toBeLessThanOrEqual(1);
+  expect(Math.abs(layout.offset)).toBeLessThan(1);
+  expect(Math.abs(layout.bottom)).toBeLessThan(1);
   await page.mouse.move(start, y, { steps: 6 });
   await page.mouse.up();
   await expect(viewer.locator('.air-count')).toHaveText('1 / 2');
@@ -248,6 +255,8 @@ test('viewer settings stay aligned and clickable when the fields reflow', async 
       return {
         form: form.getBoundingClientRect().toJSON(),
         heading: form.querySelector('h2')!.getBoundingClientRect().toJSON(),
+        backdrop: form.querySelector('.backdrop-setting span')!.getBoundingClientRect().toJSON(),
+        radio: form.querySelector('.backdrop-setting label')!.getBoundingClientRect().toJSON(),
         documentWidth: document.documentElement.scrollWidth,
         fields: groups.map(group => {
           const field = group.querySelector('select, input')!;
@@ -290,8 +299,13 @@ test('viewer settings stay aligned and clickable when the fields reflow', async 
 
     const rows = new Set(layout.fields.map(field => Math.round(field.fieldCenter)));
     expect(rows.size).toBe(width > 860 ? 1 : width > 365 ? 2 : 4);
-    if (width <= 1000) expect(layout.heading.bottom).toBeLessThan(layout.fields[0].group.top);
-    else expect(Math.abs(layout.heading.y + layout.heading.height / 2 - layout.fields[0].fieldCenter)).toBeLessThan(1);
+    expect(layout.heading.bottom).toBeLessThan(layout.fields[0].group.top);
+    if (width >= 1210) {
+      expect(layout.backdrop.top).toBeCloseTo(layout.heading.top, 0);
+      expect(layout.radio.y + layout.radio.height / 2).toBeCloseTo(layout.fields[0].fieldCenter, 0);
+    } else {
+      expect(layout.backdrop.top).toBeGreaterThan(layout.fields.at(-1)!.group.bottom);
+    }
 
     const fieldPositions = () => settings.locator('select').evaluateAll(fields =>
       fields.map(field => field.getBoundingClientRect().toJSON()),
@@ -376,6 +390,8 @@ test('the wheel can zoom and pan the selected photo without changing slides', as
   const fit = (await image.boundingBox())!;
   const center = { clientX: fit.x + fit.width / 2, clientY: fit.y + fit.height / 2 };
   await image.dispatchEvent('wheel', { ...center, bubbles: true, cancelable: true, deltaY: -350 });
+  const maximum = await image.evaluate((img: HTMLImageElement) => img.naturalWidth * 4);
+  await expect.poll(async () => (await image.boundingBox())!.width).toBeCloseTo(Math.min(fit.width * Math.exp(1.05), maximum), 0);
   const zoomed = (await image.boundingBox())!;
   expect(zoomed.width).toBeGreaterThan(fit.width * 2);
 
@@ -452,7 +468,7 @@ test('mouse clicks zoom an image in a compact viewer', async ({ page, isMobile }
 
 test('default photo zoom remains visible when the image almost fits at original size', async ({ page, isMobile }) => {
   test.skip(isMobile, 'This viewport and click use the mouse profile.');
-  await page.setViewportSize({ width: 1440, height: 626 });
+  await page.setViewportSize({ width: 1440, height: 638 });
   await page.goto('/');
   await page.locator('#single-example .photo').click();
   const viewer = page.getByRole('dialog');

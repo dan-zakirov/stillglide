@@ -1,19 +1,62 @@
 <!doctype html>
 <html lang="en">
   <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Alpine field notes</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
   <style>
     body { font: 16px/1.6 system-ui, sans-serif; color: #242925; margin: 0; padding: 28px; }
     h1 { font: 400 2.4rem/1.2 Georgia, serif; margin: 0 0 20px; }
     p { max-width: 46ch; }
+    footer:not([hidden]) { display: flex; align-items: center; gap: 9px; margin-top: 32px; padding-top: 20px; border-top: 1px solid #e4e3e1; color: #555962; font-size: 14px; }
+    footer img { border-radius: 50%; box-shadow: 0 0 0 1px #e4e3e1; }
+    .doc-language { display: flex; padding: 3px; gap: 2px; width: fit-content; margin: 0 0 1rem auto; border: 1px solid #e4e3e1; border-radius: 100px; }
+    .doc-language[hidden] { display: none; }
+    button { padding: 8px; border: 0; border-radius: inherit; background: transparent; color: inherit; font: 600 12px system-ui; cursor: pointer; }
+    button[aria-pressed="true"] { color: white; background: #17191c; }
   </style>
+  <div class="doc-language" role="group" aria-label="Page language" hidden>
+    <button lang="en" aria-label="EN - English">EN</button>
+    <button lang="ru" aria-label="RU - Русский">RU</button>
+  </div>
   <main>
     <h1>Alpine field notes</h1>
     <article id="lake-note">
       <h2>Still water</h2>
       <p>Before the wind arrives, the lake reflects the trees almost to the shoreline. The far slope stays pale under cloud, while the near water turns dark green.</p>
+      <p>A single drop falls from a branch. For a moment the rings on the water make it easy to tell the trees from their reflection.</p>
     </article>
     <p>Compare the edge of the forest with its reflection.</p>
   </main>
+  <footer hidden><img src="../dan-zakirov.jpg" width="22" height="22" alt="" loading="lazy">© 2026 Dan Zakirov</footer>
+  <script>
+    // This sample is also distributed as a standalone HTML file with the demo media.
+    const key = 'stillglide.docs.language';
+    const url = new URL(location.href);
+    let lang = window.frameElement?.ownerDocument.documentElement.lang || url.searchParams.get('lang');
+    if (!lang) {
+      try { lang = localStorage.getItem(key); } catch {}
+    }
+    const control = document.querySelector('.doc-language');
+    control.hidden = window.top !== window;
+    document.querySelector('footer').hidden = control.hidden;
+    if (lang === 'ru') {
+      document.documentElement.lang = 'ru';
+      control.setAttribute('aria-label', 'Язык страницы');
+      document.title = document.querySelector('h1').textContent = 'Заметки из Альп';
+      document.querySelector('h2').textContent = 'Тихая вода';
+      document.querySelector('article p').textContent = 'Пока нет ветра, деревья отражаются в озере почти до самого берега. Под облаками дальний склон кажется бледным, а вода у берега становится тёмно-зелёной.';
+      document.querySelector('article p + p').textContent = 'С ветки падает капля. По воде расходятся круги, и на мгновение становится ясно, где деревья, а где их отражение.';
+      document.querySelector('main > p').textContent = 'Сравните очертания леса с его отражением.';
+    }
+    for (const button of control.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.lang === document.documentElement.lang));
+      button.onclick = () => {
+        try { localStorage.setItem(key, button.lang); } catch {}
+        url.searchParams.set('lang', button.lang);
+        location.assign(url);
+      };
+    }
+  </script>
 </html>

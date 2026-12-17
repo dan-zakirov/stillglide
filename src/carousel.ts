@@ -147,7 +147,11 @@ const modulo = (index: number, length: number) => ((index % length) + length) % 
 const defaultDecelFriction = 0.12;
 const releaseRetention = 0.65;
 const snapEpsilon = 0.1;
-const width = (node: HTMLElement) => node.offsetWidth;
+const width = (node: HTMLElement) => {
+  // Keep fractional column widths when grouping slides, independent of transforms.
+  const style = getComputedStyle(node);
+  return style.boxSizing === 'border-box' ? Number.parseFloat(style.width) || node.offsetWidth : node.offsetWidth;
+};
 const height = (node: HTMLElement) => node.offsetHeight;
 const slideProperties = ['item-size', 'item-move', 'item-opacity', 'item-layer', 'item-scale']
   .map(property => `--air-carousel-${property}`);

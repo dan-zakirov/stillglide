@@ -6,40 +6,30 @@
     <meta name="description" content="Explore an image and a floor plan with Stillglide Panzoom." />
     <title>Panzoom · Stillglide</title>
     <style>
-      .panzoom-page { color: #202820; background: #f9f9f4; }
-      .panzoom-page * { box-sizing: border-box; }
       .panzoom-shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
       .panzoom-nav { display: flex; justify-content: space-between; align-items: center; min-height: 65px; gap: 20px; border-bottom: 1px solid #dfe3d9; }
       .panzoom-nav a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
       .panzoom-nav a:first-child { font-size: 19px; font-weight: 650; letter-spacing: -.04em; text-decoration: none; }
       .panzoom-title { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 360px); align-items: end; gap: 22px; padding-block: 48px 26px; }
-      .panzoom-title h1 { margin: 0; font-size: clamp(52px, 8vw, 108px); font-weight: 580; letter-spacing: -.075em; line-height: .94; }
-      .panzoom-title p { margin: 0; color: #415141; line-height: 1.55; }
+      .panzoom-title h1 { margin: 0; font: 400 clamp(44px, 6vw, 76px)/1.08 var(--serif); letter-spacing: -.04em; }
+      .panzoom-title p { margin: 0; color: var(--muted); line-height: 1.55; }
       .panzoom-demo { margin: 0 0 54px; }
       .panzoom-demo h2 { margin: 0 0 12px; font-weight: 600; letter-spacing: -.03em; }
-      .panzoom-stage { height: min(63vw, 540px); min-height: 320px; margin: 0; background: #eceee6; border: 1px solid #d9e0d4; }
+      .panzoom-stage { height: min(63vw, 540px); border-radius: 20px; min-height: 320px; margin: 0; background: var(--fog); border: 1px solid var(--line); }
       .panzoom-stage:focus-visible { outline: 2px solid #235d46; outline-offset: 2px; }
-      .panzoom-stage .air-panzoom__caption { font-size: 14px; background: #f1f3eb; }
+      .panzoom-stage .air-panzoom__caption { font-size: 14px; background: var(--fog); }
       .panzoom-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-block: 13px; border-bottom: 1px solid #dfe3d9; font-size: 14px; }
       .panzoom-settings label { display: inline-flex; align-items: center; gap: 0.5em; }
-      .panzoom-settings select, .panzoom-settings button { min-height: 44px; padding: 0 10px; background: #fff; color: inherit; border: 1px solid #ccd3c8; border-radius: 4px; font: inherit; }
+      .panzoom-settings select { min-height: 44px; }
       .panzoom-settings output { margin-left: auto; font-variant-numeric: tabular-nums; }
-      .panzoom-plan { height: min(48vw, 470px); min-height: 320px; background: #e9eee2; }
-      .floor-plan { container-type: inline-size; position: relative; background: #f5f2e7; color: #263d32; font-family: inherit; }
-      .room { position: absolute; display: grid; place-items: center; border: 2px solid #6c8375; font-size: 2.8cqw; background: #e2ebe0; }
-      .room--reading { inset: 14% 42% 52% 12%; }
-      .room--workshop { inset: 14% 12% 35% 58%; background: #f1e2ca; }
-      .room--garden { inset: 48% 42% 13% 12%; background: #d7e5cd; }
-      .room--entry { inset: 65% 12% 13% 58%; }
-      .room--entry button { background: white; color: inherit; border: 1px solid #6c8375; padding: 0.4em; border-radius: 4px; font: inherit; }
-      .floor-plan h3 { position: absolute; inset: auto auto 2% 12%; margin: 0; font-size: 2.5cqw; }
-      .floor-pin { display: grid; min-width: 44px; min-height: 44px; place-items: center; border: 2px solid #fff; border-radius: 50%; background: #214638; color: #fff; font: 600 17px/1 system-ui; }
-      .floor-details { min-height: 45px; margin: 11px 0 0; color: #3c4b3b; }
       @media (max-width: 640px) {
         .panzoom-shell { width: calc(100% - 28px); }
         .panzoom-title { grid-template-columns: 1fr; gap: 14px; padding-block: 32px 20px; }
         .panzoom-demo { margin-bottom: 38px; }
-        .panzoom-settings output { margin-left: 0; }
+        .panzoom-settings { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+        .panzoom-settings label:first-child { display: grid; grid-column: 1 / -1; grid-template-columns: auto 1fr; }
+        .panzoom-settings .site-checkbox { grid-row: 3; }
+        .panzoom-settings button { grid-column: 1 / -1; }
         .panzoom-stage .air-panzoom__toolbar { inset: 7px 7px auto auto; }
         .panzoom-stage .air-panzoom__button { min-height: 44px; min-width: 44px; }
       }
@@ -47,9 +37,9 @@
     <script type="module" src="/site/panzoom-demo.ts"></script>
   </head>
   <body class="panzoom-page">
-    <header class="panzoom-shell panzoom-nav">
+    <header class="panzoom-shell panzoom-nav example-nav">
       <a href="../">Stillglide</a>
-      <a href="#floor-plan">Interactive floor plan</a>
+      <a href="../v/0.1.0/guide/panzoom/">Panzoom guide</a>
     </header>
     <main class="panzoom-shell">
       <div class="panzoom-title">
@@ -70,7 +60,7 @@
               <option value="max">Maximum</option>
             </select>
           </label>
-          <button type="button" id="step-zoom">Next zoom level</button>
+          <button type="button" id="step-zoom" class="site-button">Next zoom level</button>
           <label><input type="checkbox" id="follow-pointer" /> Follow mouse</label>
           <output id="image-scale" aria-label="Zoom level">100%</output>
         </div>
@@ -78,25 +68,16 @@
 
       <section id="floor-plan" class="panzoom-demo" aria-labelledby="floor-heading">
         <h2 id="floor-heading">Interactive floor plan</h2>
-        <div id="plan" class="panzoom-stage panzoom-plan" role="group" aria-label="Community library floor plan">
-          <article data-air-panzoom-content class="floor-plan" aria-label="Four rooms">
-            <div class="room room--reading">Reading room</div>
-            <div class="room room--workshop">Workshop</div>
-            <div class="room room--garden">Garden</div>
-            <div class="room room--entry"><button type="button" id="entry-info">Entrance</button></div>
-            <h3>Ground floor</h3>
-          </article>
-          <button type="button" id="reading-pin" class="floor-pin" data-air-panzoom-pin data-x="35%" data-y="28%" aria-label="Reading room details" aria-controls="floor-details">i</button>
-          <button type="button" id="garden-pin" class="floor-pin" data-air-panzoom-pin data-x="35%" data-y="65%" aria-label="Garden details" aria-controls="floor-details">i</button>
+        <div id="plan" class="panzoom-stage inline-plan" role="group" aria-label="Community library floor plan">
           <div class="air-panzoom__toolbar" role="group" aria-label="Floor plan controls">
-            <button type="button" class="air-panzoom__button" data-air-panzoom-action="zoomIn" aria-label="Zoom in">+</button>
-            <button type="button" class="air-panzoom__button" data-air-panzoom-action="rotateCW" aria-label="Rotate right">↷</button>
-            <button type="button" class="air-panzoom__button" data-air-panzoom-action="flipX" aria-label="Mirror horizontally">⇆</button>
-            <button type="button" class="air-panzoom__button" data-air-panzoom-change='{"scale":1.5,"angle":90}' aria-label="Zoom and rotate">⤤</button>
-            <button type="button" class="air-panzoom__button" data-air-panzoom-action="reset" aria-label="Reset view">⟲</button>
+            <button type="button" class="air-panzoom__button" data-air-panzoom-action="zoomIn" aria-label="Zoom in" data-site-icon="panzoom" data-icon-size="20"></button>
+            <button type="button" class="air-panzoom__button" data-air-panzoom-action="rotateCW" aria-label="Rotate right" data-site-icon="rotate" data-icon-size="20"></button>
+            <button type="button" class="air-panzoom__button" data-air-panzoom-action="flipX" aria-label="Mirror horizontally" data-site-icon="mirror" data-icon-size="20"></button>
+            <button type="button" class="air-panzoom__button" data-air-panzoom-change='{"scale":1.5,"angle":90}' aria-label="Zoom and rotate" data-site-icon="expand" data-icon-size="20"></button>
+            <button type="button" class="air-panzoom__button" data-air-panzoom-action="reset" aria-label="Reset view" data-site-icon="reset" data-icon-size="20"></button>
           </div>
         </div>
-        <p class="floor-details" id="floor-details" aria-live="polite">Select a marker to see room details.</p>
+        <p class="floor-details" id="floor-details" aria-live="polite">Select a room to explore the ground floor.</p>
       </section>
     </main>
   </body>

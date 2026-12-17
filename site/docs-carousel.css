@@ -45,14 +45,10 @@
 }
 
 .carousel-sync-nav {
-  --air-carousel-slide-size: 74px;
   --air-carousel-gap: 8px;
-  width: min(100%, 220px);
-  margin: 10px auto 0;
-}
-
-.carousel-sync-nav .air-carousel__viewport {
-  border-radius: 12px;
+  --air-carousel-slide-size: calc((100% - 3 * var(--air-carousel-gap)) / 4);
+  width: min(100%, 320px);
+  margin: 12px auto 0;
 }
 
 .carousel-sync-nav button {
@@ -65,7 +61,11 @@
   cursor: pointer;
 }
 
-.carousel-sync-nav button:is(:hover, [aria-current="true"]) {
+.carousel-sync-nav button:hover {
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.carousel-sync-nav button[aria-current="true"] {
   border-color: var(--ink);
 }
 

@@ -1,6 +1,6 @@
 import {
   AppWindow, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy,
-  Download, GalleryHorizontalEnd, Maximize, RotateCcw, Scan, ZoomIn, ZoomOut, createElement,
+  Info, FileText, CodeXml, Film, Headphones, MapPin, Rows2, CircleAlert, PanelTop, FlipHorizontal, Pause, Play, RotateCw, Download, GalleryHorizontalEnd, Maximize, RotateCcw, Scan, ZoomIn, ZoomOut, createElement,
 } from 'lucide';
 
 const icons = {
@@ -19,6 +19,19 @@ const icons = {
   panzoom: ZoomIn,
   'zoom-out': ZoomOut,
   reset: RotateCcw,
+  rotate: RotateCw,
+  mirror: FlipHorizontal,
+  info: Info,
+  document: FileText,
+  code: CodeXml,
+  video: Film,
+  audio: Headphones,
+  map: MapPin,
+  form: Rows2,
+  error: CircleAlert,
+  frame: PanelTop,
+  pause: Pause,
+  play: Play,
   expand: Maximize,
 };
 
@@ -47,6 +60,18 @@ export function siteCheckbox(name: string, label: string, checked = false): stri
   return `<label class="site-checkbox"><span class="site-checkbox-control">
     <input type="checkbox" name="${name}"${checked ? ' checked' : ''}>${siteIcon('check', 15)}
   </span> ${label}</label>`;
+}
+
+export function styleExampleControls(root: ParentNode) {
+  styleSelects(root);
+  for (const input of root.querySelectorAll('label > input[type="checkbox"]')) {
+    const wrapper = document.createElement('span');
+    wrapper.className = 'site-checkbox-control';
+    input.parentElement!.classList.add('site-checkbox');
+    input.replaceWith(wrapper);
+    wrapper.append(input);
+    wrapper.insertAdjacentHTML('beforeend', siteIcon('check', 15));
+  }
 }
 
 export function styleSelects(root: ParentNode): void {

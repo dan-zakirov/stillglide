@@ -4,8 +4,10 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
+      "stillglide/autoscroll": ["./src/autoscroll.ts"],
       "stillglide/carousel": ["./src/carousel.ts"],
       "stillglide/lightbox": ["./src/lightbox.ts"],
+      "stillglide/lightbox-image": ["./src/lightbox-image.ts"],
       "stillglide/panzoom": ["./src/panzoom.ts"]
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],

@@ -1,5 +1,5 @@
 import './docs-integrations.css';
-import { copyLabel } from './docs-icons';
+import { copyLabel, siteIcon } from './docs-icons';
 import {
   angularFiles, reactCarousel, reactLightbox, typescriptFile, vanillaFiles,
   vueCarousel, vueLightbox, wordpressFiles,
@@ -94,8 +94,8 @@ export function integrationSections(href: LinkTo, asset: LinkTo, code: Code): Se
         `<div class="integration-code integration-command">
           ${code(`npm install ./${__STILLGLIDE_NAME__}-${__STILLGLIDE_VERSION__}.tgz`, 'bash')}${copyButton}
         </div>` +
-        `<details class="integration-assets"><summary>Download the sample photos</summary><p>Serve the files at <code>/photographs/</code>. With Vite, place them in <code>public/photographs/</code>.</p>
-          <ul>${photographs.map(file => `<li><a href="${asset(`photographs/${file}`)}" download>${file}</a></li>`).join('')}</ul></details>`,
+        `<details class="source integration-assets"><summary>${siteIcon('chevron')} Download the sample photos</summary><div class="source-body"><p>Serve the files at <code>/photographs/</code>. With Vite, place them in <code>public/photographs/</code>.</p>
+          <ul>${photographs.map(file => `<li><a href="${asset(`photographs/${file}`)}" download>${file}</a></li>`).join('')}</ul></div></details>`,
     },
     {
       id: 'frameworks',
@@ -110,7 +110,7 @@ export function integrationSections(href: LinkTo, asset: LinkTo, code: Code): Se
       id: 'cleanup',
       title: 'Updating and removing views',
       html: '<p>Delegated triggers can change within a bound root. Retain the viewer instance and destroy it if the owning component unmounts while it is open. For Carousel, edit the slides through its API or create a fresh instance when the data changes. Destroy Panzoom when replacing its viewport.</p>' +
-        `<p><a href="${href('api/lightbox/#lifecycle')}">Lightbox lifecycle</a> · <a href="${href('api/carousel/#lifecycle')}">Carousel lifecycle</a> · <a href="${href('api/panzoom/#lifecycle')}">Panzoom lifecycle</a></p>`,
+        `<p class="related-links"><a href="${href('api/lightbox/#lifecycle')}">Lightbox lifecycle</a><a href="${href('api/carousel/#lifecycle')}">Carousel lifecycle</a><a href="${href('api/panzoom/#lifecycle')}">Panzoom lifecycle</a></p>`,
     },
   ];
 }

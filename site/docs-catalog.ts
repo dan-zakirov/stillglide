@@ -26,10 +26,11 @@ function demoCover(demo: Demo, asset: LinkTo): string {
   if (photos) {
     return `<span class="catalog-cover" aria-hidden="true">${photos.map(photo =>
       `<img src="${asset(`photographs/${photo}-small.webp`)}" width="420" height="279" alt="" loading="lazy">`).join('')}
+      ${demo.slug === 'media' ? `<span class="catalog-play">${siteIcon('play', 20)}</span>` : ''}
       ${demo.slug === 'panzoom-photo' ? `<span class="catalog-loupe">${siteIcon('panzoom', 22)}</span>` : ''}</span>`;
   }
   if (demo.slug === 'panzoom-pins') {
-    return `<span class="catalog-cover catalog-floor-plan" aria-hidden="true"><i></i><i></i><i></i>
+    return `<span class="catalog-cover catalog-floor-plan" aria-hidden="true"><img src="${asset('media/library-plan.svg')}" width="660" height="420" alt="" loading="lazy">
       <span class="catalog-loupe">${siteIcon('panzoom', 22)}</span></span>`;
   }
   return `<span class="catalog-cover catalog-dialog" aria-hidden="true"><span>${siteIcon('lightbox', 32)}</span></span>`;

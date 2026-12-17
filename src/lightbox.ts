@@ -66,6 +66,7 @@ export interface AirLightboxOptions {
   showThumbnails?: boolean;
   toolbar?: boolean | 'auto' | AirToolbarOptions;
   closeButton?: boolean | 'auto';
+  closeButtonPosition?: 'inside' | 'outside';
   fullscreen?: false | { autoStart?: boolean };
   animated?: boolean;
   transition?: AirLightboxEffect | AirLightboxTransition;
@@ -92,6 +93,7 @@ export interface AirLightboxOptions {
   protectedImages?: boolean;
   contentClick?: AirLightboxAction;
   contentDblClick?: AirLightboxAction;
+  backdrop?: 'dark' | 'white' | 'blur';
   backdropClick?: AirLightboxAction;
   keyboard?: false | AirLightboxKeyboard;
   wheel?: AirLightboxWheelAction | ((viewer: AirLightbox, event: WheelEvent) => AirLightboxWheelAction);
@@ -112,12 +114,23 @@ interface Drag {
   mode?: 'horizontal' | 'vertical' | 'pan' | 'pinch';
   origin: Point;
   onImage: boolean;
+  panelTarget?: Element;
   pointerType: string;
 }
 
 const easing = 'cubic-bezier(.22,.75,.22,1)';
 const fullFrame = { clipPath: 'inset(0% round 0px)' };
 const compactViewport = '(max-width: 578px), (max-height: 578px)';
+
+function canScrollPanel(target: Element, dy: number): boolean {
+  for (let el: Element | null = target; el; el = el.parentElement) {
+    const limit = el.scrollHeight - el.clientHeight;
+    if (limit > 1 && (dy > 0 ? el.scrollTop > 1 : el.scrollTop < limit - 1)
+      && /^(auto|scroll)$/.test(getComputedStyle(el).overflowY)) return true;
+    if (el.classList.contains('air-content-panel')) break;
+  }
+  return false;
+}
 
 function focusable(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, iframe, video[controls], audio[controls], [tabindex], [contenteditable=true]')]
@@ -448,6 +461,7 @@ export class AirLightbox extends EventTarget {
         this.measureHeader();
         this.measureFooter();
         for (const media of this.slideMedia.values()) if (media.caption.isConnected) this.measureSlideCaption(media);
+        this.updatePanelTabStop();
         this.imagePanzoom?.refresh();
         this.applyZoom();
       });
@@ -565,8 +579,10 @@ export class AirLightbox extends EventTarget {
   isFullscreen(): boolean { return document.fullscreenElement === this.fullscreenFrame; }
   focus(): void {
     if (!this.isTopmost() || this.isClosing()) return;
-    const controls = this.activeMedia?.classList.contains('air-content-panel') ? focusable(this.activeMedia) : [];
-    const target = controls.find(element => element.hasAttribute('autofocus')) ?? controls[0] ?? this.closeFocusTarget();
+    const panel = this.activeMedia?.classList.contains('air-content-panel') ? this.activeMedia : undefined;
+    const controls = panel ? focusable(panel) : [];
+    const target = controls.find(element => element.hasAttribute('autofocus')) ?? controls[0]
+      ?? (panel?.tabIndex === 0 ? panel : this.closeFocusTarget());
     target.focus({ preventScroll: true });
   }
   next(): void { this.goTo(this.index + 1); }
@@ -637,6 +653,7 @@ export class AirLightbox extends EventTarget {
   }
 
   private build(): void {
+    this.dialog.dataset.backdrop = this.options.backdrop ?? 'dark';
     this.dialog.setAttribute('aria-label', this.items.every(isImage)
       ? this.items.length > 1 ? this.labels.gallery : this.labels.viewer
       : this.labels.mediaViewer);
@@ -725,6 +742,15 @@ export class AirLightbox extends EventTarget {
       if (event.pointerType !== 'touch' && !this.dialog.hasAttribute('data-compact')) this.wake();
     });
     this.dialog.addEventListener('focusin', this.wake);
+    // Pointer events handle image gestures. Native fling handling can swallow the next toolbar tap.
+    this.stage.addEventListener('touchstart', event => {
+      if (event.cancelable && event.target === this.image && (this.scale > 1 || event.touches.length > 1)) {
+        event.preventDefault();
+      }
+    }, { passive: false });
+    this.stage.addEventListener('touchmove', event => {
+      if (event.cancelable && this.activeMedia && this.drag?.mode === 'vertical' && this.options.dragToClose !== false) event.preventDefault();
+    }, { passive: false });
     this.stage.addEventListener('pointerdown', this.onPointerDown);
     this.stage.addEventListener('pointermove', this.onPointerMove);
     this.stage.addEventListener('pointerup', this.onPointerEnd);
@@ -856,6 +882,22 @@ export class AirLightbox extends EventTarget {
       return;
     }
     const frame = node('div', 'air-content-frame');
+    const kind = content.dataset.kind;
+    if (kind === 'inline' || kind === 'html' || kind === 'ajax') {
+      frame.dataset.closePosition = this.options.closeButtonPosition ?? 'outside';
+      const close = this.makeContentClose();
+      // A fling inside the panel can suppress the next native click, even on the fixed close button.
+      close.addEventListener('touchend', event => {
+        const touch = event.changedTouches[0];
+        if (!event.cancelable || event.defaultPrevented || event.touches.length || !touch
+          || !close.contains(document.elementFromPoint(touch.clientX, touch.clientY))) return;
+        event.preventDefault();
+        close.click();
+      }, { passive: false });
+      frame.append(content, notice, close);
+      slide.append(frame);
+      return;
+    }
     frame.append(content, this.makeContentClose());
     slide.append(frame, notice);
   }
@@ -969,7 +1011,7 @@ export class AirLightbox extends EventTarget {
       if (!isImage(previous.item)) previous.content.inert = true;
       previous.player?.setActive(false);
     }
-    this.selectedMedia?.player?.setActive(true);
+    if (this.selectedMedia && this.canPlay(this.selectedMedia)) this.selectedMedia.player?.setActive(true);
     this.activeMedia = item && !isImage(item) ? this.selectedMedia?.content : undefined;
     if (this.activeMedia) this.activeMedia.inert = false;
     this.imagePanzoom?.destroy();
@@ -982,7 +1024,9 @@ export class AirLightbox extends EventTarget {
     if (this.isClosing()) return;
     this.image = item && isImage(item) ? this.currentSlide?.querySelector('img') ?? null : null;
     if (this.image && item) {
-      const panzoom = new AirPanzoom(this.stage, { maxScale: 4, ...this.options.panzoom, content: this.image, input: false, fit: 'external' });
+      // Measure relative to the moving slide so transitions cannot offset the zoom origin.
+      const viewport = this.image.closest<HTMLElement>('.air-slide-body')!;
+      const panzoom = new AirPanzoom(viewport, { maxScale: 4, ...this.options.panzoom, content: this.image, input: false, fit: 'external' });
       this.imagePanzoom = panzoom;
       panzoom.on('afterTransform', (instance, transform) => {
         if (this.imagePanzoom === instance) this.syncImageTransform(transform);
@@ -1034,6 +1078,11 @@ export class AirLightbox extends EventTarget {
     if (this.hasMedia(media)) media.start();
   }
 
+  private canPlay(media: SlideMedia): boolean {
+    // Preload native media while opening, then start playback after the transition.
+    return media.index === this.index && (media.item.type !== 'video' || this.state === 'open');
+  }
+
   private mountContent(media: SlideMedia, item: Exclude<AirLightboxItem, AirImage>): void {
     let result: SlideMedia['result'];
     const report = (outcome: NonNullable<SlideMedia['result']>) => {
@@ -1044,7 +1093,7 @@ export class AirLightbox extends EventTarget {
       loading: () => { if (this.hasMedia(media)) this.emitMedia('loading', media); },
       ready: () => report('load'), error: () => report('error'),
       title: this.labels.content, openSource: this.labels.openSource,
-      signal: this.mediaRequests.signal, active: media.index === this.index,
+      signal: this.mediaRequests.signal, active: this.canPlay(media),
       playback: item.type === 'video' ? {
         previous: this.videoPlayback.get(media.index),
         save: state => this.videoPlayback.set(media.index, state),
@@ -1101,6 +1150,13 @@ export class AirLightbox extends EventTarget {
     } else media.caption.replaceChildren(...(content ? [content] : []));
     media.caption.scrollTop = 0;
     this.measureSlideCaption(media);
+  }
+
+  private updatePanelTabStop(): void {
+    const panel = this.activeMedia;
+    if (!panel?.classList.contains('air-content-panel')) return;
+    if (panel.clientHeight && panel.scrollHeight > panel.clientHeight) panel.tabIndex = 0;
+    else panel.removeAttribute('tabindex');
   }
 
   private updateCaptionTabStop(caption: HTMLElement): void {
@@ -1205,6 +1261,7 @@ export class AirLightbox extends EventTarget {
 
   private activateMedia(media: SlideMedia): void {
     this.slideReady = true;
+    this.updatePanelTabStop();
     this.scheduleSlideshow();
     this.scheduleIdle();
     if (this.options.autoFocus !== false && this.closeFocusTarget() === document.activeElement) this.focus();
@@ -1310,10 +1367,14 @@ export class AirLightbox extends EventTarget {
       const start = from ?? { opacity: 0 };
       const frames = typeof effect === 'function' ? [...effect({ from: start, to, phase: 'open' })] : [start, to];
       animations.push(tween(image, frames, duration, easing));
-    } else if (!image && this.activeMedia) animations.push(tween(this.activeMedia, [{ opacity: 0 }, { opacity: 1 }], duration, easing));
+    } else if (!image) {
+      // The stage also contains the close button and loading or error notice.
+      animations.push(tween(this.stage, [{ opacity: 0 }, { opacity: 1 }], duration, easing));
+    }
     await Promise.all(animations);
     if (this.state !== 'opening') return;
     this.state = 'open';
+    if (this.selectedMedia?.item.type === 'video') this.selectedMedia.player?.setActive(true);
     delete this.dialog.dataset.animating;
     delete this.dialog.dataset.uiFade;
     this.revealCurrentThumb();
@@ -1363,7 +1424,8 @@ export class AirLightbox extends EventTarget {
     })) : [];
     const imageStyle = image ? getComputedStyle(image) : undefined;
     const imageFrame = { transform: imageStyle?.transform ?? 'none', clipPath: imageStyle?.clipPath === 'none' ? fullFrame.clipPath : imageStyle?.clipPath, opacity: imageStyle?.opacity };
-    const mediaOpacity = this.activeMedia ? getComputedStyle(this.activeMedia).opacity : undefined;
+    const content = image ?? this.stage;
+    const fadeStart = image ? imageFrame : { opacity: getComputedStyle(content).opacity };
     this.dialog.dataset.animating = 'closing';
     this.clearPointers();
     for (const animation of this.dialog.getAnimations({ subtree: true })) animation.cancel();
@@ -1386,17 +1448,13 @@ export class AirLightbox extends EventTarget {
           { transform: translate(this.offset.x, target), opacity: 0.2 },
         ], duration, easing));
       } else {
-        const content = image ?? this.activeMedia;
-        if (content) {
-          const start = image ? imageFrame : { opacity: mediaOpacity };
-          const end = { opacity: 0 };
-          const contentEasing = fadeOnly ? 'cubic-bezier(.38,.15,.25,1)' : easing;
-          // Keep the content transparent while the backdrop finishes fading.
-          const frames = fadeOnly && animateShell
-            ? [{ ...start, easing: contentEasing }, { ...end, offset: contentFadeMs / shellFadeMs }, end]
-            : [{ ...start, easing: contentEasing }, end];
-          animations.push(tween(content, frames, duration, 'linear'));
-        }
+        const end = { opacity: 0 };
+        const start = { ...fadeStart, easing: fadeOnly ? 'cubic-bezier(.38,.15,.25,1)' : easing };
+        // Keep the content transparent while the backdrop finishes fading.
+        const frames = fadeOnly && animateShell
+          ? [start, { ...end, offset: contentFadeMs / shellFadeMs }, end]
+          : [start, end];
+        animations.push(tween(content, frames, duration, 'linear'));
       }
       await Promise.all(animations);
     }
@@ -1550,6 +1608,7 @@ export class AirLightbox extends EventTarget {
     const stopSlideshow = this.state === 'open' && this.playing && this.slideReady
       && zoomed && !this.image?.hasAttribute('data-zoomed');
     this.image?.toggleAttribute('data-zoomed', zoomed);
+    this.image?.toggleAttribute('data-rotated', angle % 180 !== 0);
     if (this.zoomButton.getAttribute('aria-pressed') !== String(zoomed)) {
       this.label(this.zoomButton, zoomed ? this.labels.zoomOut : this.labels.zoomIn);
       this.zoomButton.setAttribute('aria-pressed', String(zoomed));
@@ -1712,10 +1771,12 @@ export class AirLightbox extends EventTarget {
   };
 
   private toggleZoom(point?: Point): void {
-    if (this.state !== 'open' || !this.image) return;
-    const before = this.image.style.transform || 'none';
-    this.zoom(this.scale > 1 ? 1 : 2, point);
-    void tween(this.image, [{ transform: before }, { transform: this.image.style.transform || 'none' }], this.duration(230), easing);
+    const zoom = this.imagePanzoom;
+    if (this.state !== 'open' || !zoom) return;
+    const center = this.center();
+    zoom.zoomTo(zoom.targetScale > 1 ? 'fit' : 2, point
+      ? { originX: point.x - center.x, originY: point.y - center.y }
+      : undefined);
   }
 
   private clearPointers(): void {
@@ -1734,17 +1795,28 @@ export class AirLightbox extends EventTarget {
 
   private onPointerDown = (event: PointerEvent): void => {
     if (this.state !== 'open' || event.button !== 0 || this.pointers.size > 1) return;
-    if (event.target instanceof Node && this.activeMedia?.contains(event.target)) return;
+    if (this.drag?.panelTarget) {
+      this.clearPointers();
+      this.restorePosition();
+      return;
+    }
+    let panelTarget: Element | undefined;
+    if (event.target instanceof Element && this.activeMedia?.contains(event.target)) {
+      if (!this.activeMedia.classList.contains('air-content-panel') || this.options.dragToClose === false
+        || event.pointerType !== 'touch' || !event.isPrimary || this.drag
+        || event.target.closest('a, button, input, select, textarea, label, summary, audio, video, iframe, [data-air-close], [contenteditable], [role="button"], [role="slider"]')) return;
+      panelTarget = event.target;
+    }
     if (event.target instanceof Element && event.target.closest('.air-content-close, .air-slide-caption')) return;
     this.finishVerticalMovement();
     this.carousel.clearTransitions();
     const point = { x: event.clientX, y: event.clientY };
     this.pointers.set(event.pointerId, point);
-    this.stage.setPointerCapture(event.pointerId);
+    if (!panelTarget) this.stage.setPointerCapture(event.pointerId);
     if (!this.drag) {
       const startOffset = this.carousel.getProgress(this.carousel.page, true) * this.stage.clientWidth * (this.carousel.rtl ? -1 : 1);
       this.offset.x = startOffset;
-      this.drag = { index: this.index, start: point, startOffset, origin: { ...this.pan }, samples: [{ ...point, time: event.timeStamp }], onImage: event.target === this.image, pointerType: event.pointerType };
+      this.drag = { index: this.index, start: point, startOffset, origin: { ...this.pan }, samples: [{ ...point, time: event.timeStamp }], onImage: event.target === this.image, panelTarget, pointerType: event.pointerType };
       return;
     }
     this.drag.mode = 'pinch';
@@ -1764,9 +1836,7 @@ export class AirLightbox extends EventTarget {
     const drag = this.drag;
     if (!drag || !this.pointers.has(event.pointerId)) {
       if (this.options.mousePanning && this.scale > 1 && event.pointerType === 'mouse') {
-        const center = this.center();
-        this.pan = { x: (center.x - event.clientX) * this.scale, y: (center.y - event.clientY) * this.scale };
-        this.applyZoom();
+        this.imagePanzoom?.panWithMouse(event);
       }
       return;
     }
@@ -1783,6 +1853,11 @@ export class AirLightbox extends EventTarget {
     const dx = point.x - drag.start.x;
     const dy = point.y - drag.start.y;
     if (!drag.mode && Math.hypot(dx, dy) >= 6) {
+      // Decide once per touch. Scrolling to the end of a paragraph must never dismiss the panel.
+      if (drag.panelTarget && (Math.abs(dx) >= Math.abs(dy) || canScrollPanel(drag.panelTarget, dy))) {
+        this.clearPointers();
+        return;
+      }
       drag.mode = this.scale > 1 ? 'pan' : Math.abs(dx) >= Math.abs(dy) ? 'horizontal' : 'vertical';
       this.clearSlideshowTimer();
       this.stage.dataset.dragging = '';
@@ -1832,7 +1907,7 @@ export class AirLightbox extends EventTarget {
       const projected = Math.abs(dy + clamp(vy, -2.3, 2.3) * 80);
       if (Math.abs(dy) > 28 && projected >= Math.min(132, this.stage.clientHeight * 0.24)) void this.close(dy);
       else this.restorePosition();
-    } else if (!drag.mode && drag.index === this.index) {
+    } else if (!drag.mode && !drag.panelTarget && drag.index === this.index) {
       if (Math.abs(drag.startOffset) > 1) { this.restorePosition(); return; }
       if (!drag.onImage) this.backdropPress(event);
       else this.contentPress(event, drag.pointerType);
@@ -1854,8 +1929,10 @@ export class AirLightbox extends EventTarget {
     if (!direction || (mode === 'zoom' || mode === 'pan') && target !== this.image && !event.ctrlKey) return;
     event.preventDefault();
     const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? this.stage.clientHeight : 1;
-    if (mode === 'zoom') this.zoom(this.scale * Math.exp(-event.deltaY * unit * 0.003), { x: event.clientX, y: event.clientY });
-    else if (mode === 'pan') {
+    if (mode === 'zoom' && this.imagePanzoom) {
+      const target = this.imagePanzoom.targetScale * Math.exp(-event.deltaY * unit * 0.003);
+      this.imagePanzoom.zoomTo(target, { event, friction: 0.14 });
+    } else if (mode === 'pan') {
       this.pan.x -= event.deltaX * unit * 2;
       this.pan.y -= event.deltaY * unit * 2;
       this.applyZoom();
@@ -1904,7 +1981,8 @@ export class AirLightbox extends EventTarget {
     if (!this.emit('keydown', event, true)) event.preventDefault();
     if (event.defaultPrevented || this.isClosing() || !this.isTopmost()) return;
     if (event.key === 'Escape') event.preventDefault();
-    if (event.target instanceof Element && event.target.closest('.air-caption[tabindex], .air-slide-caption[tabindex]')
+    if (event.target instanceof Element && (event.target.matches('.air-content-panel[tabindex]')
+      || event.target.closest('.air-caption[tabindex], .air-slide-caption[tabindex]'))
       && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) return;
     const command = this.keyAction(event.key);
     if (command === 'slideshow' && event.key === ' ' && event.target instanceof Element
@@ -1917,8 +1995,8 @@ export class AirLightbox extends EventTarget {
         case 'previous': this.previous(); break;
         case 'first': this.goTo(0); break;
         case 'last': this.goTo(this.items.length - 1); break;
-        case 'zoomIn': this.zoom(this.scale * 1.25); break;
-        case 'zoomOut': this.zoom(this.scale / 1.25); break;
+        case 'zoomIn': this.imagePanzoom?.zoomIn(1.25); break;
+        case 'zoomOut': this.imagePanzoom?.zoomOut(1.25); break;
         case 'reset': this.resetImage(); break;
         case 'thumbnails': this.toggleThumbnails(); break;
         case 'slideshow':
