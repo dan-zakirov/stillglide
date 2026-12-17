@@ -103,17 +103,17 @@
   gap: 12px 8px;
 }
 
-.card-carousel-demo.card-carousel-jobs { --air-carousel-slide-size: 84%; }
+.card-carousel-demo.card-carousel-posts { --air-carousel-slide-size: 84%; }
 .card-carousel-demo.card-carousel-routes { --air-carousel-slide-size: 85%; }
 .card-carousel-demo.card-carousel-photos { --air-carousel-slide-size: 70%; }
 
 @container card-carousel (min-width: 34rem) {
-  .card-carousel-demo.card-carousel-jobs { --air-carousel-slide-size: calc((100% - 58px) / 2); }
+  .card-carousel-demo.card-carousel-posts { --air-carousel-slide-size: calc((100% - 58px) / 2); }
   .card-carousel-demo.card-carousel-routes { --air-carousel-slide-size: 60%; }
 }
 
 @container card-carousel (min-width: 44rem) {
-  .card-carousel-demo.card-carousel-jobs { --air-carousel-slide-size: calc((100% - 88px) / 3); }
+  .card-carousel-demo.card-carousel-posts { --air-carousel-slide-size: calc((100% - 88px) / 3); }
   .card-carousel-demo.card-carousel-routes { --air-carousel-slide-size: 45%; }
   .card-carousel-demo.card-carousel-photos { --air-carousel-slide-size: 64%; }
 }
@@ -132,28 +132,28 @@
   grid-area: 1 / 1;
 }
 
-.card-carousel-demo :is(.demo-job-card, .demo-route-card, .demo-photo-card) {
+.card-carousel-demo :is(.demo-post-card, .demo-route-card, .demo-photo-card) {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: #fff;
   overflow-wrap: anywhere;
 }
 
-.card-carousel-demo :is(.demo-job-card, .demo-route-copy) {
+.card-carousel-demo :is(.demo-post-card, .demo-route-copy) {
   display: grid;
   align-content: start;
   gap: 10px;
   padding: clamp(12px, 3cqi, 22px);
 }
 
-.card-carousel-demo :is(.demo-job-card, .demo-route-copy) h3 {
+.card-carousel-demo :is(.demo-post-card, .demo-route-copy) h3 {
   margin: 0;
   font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.25;
 }
 
-.card-carousel-demo :is(.demo-job-card, .demo-route-copy) p {
+.card-carousel-demo :is(.demo-post-card, .demo-route-copy) p {
   margin: 0;
   color: var(--muted);
   font-size: .875rem;

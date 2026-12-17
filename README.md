@@ -4,23 +4,12 @@ Stillglide is a TypeScript library for image lightboxes, touch carousels and pan
 
 [Live examples](https://dan-zakirov.github.io/stillglide/v/0.1.0/demos/) · [Documentation](https://dan-zakirov.github.io/stillglide/v/0.1.0/) · [Документация на русском](https://dan-zakirov.github.io/stillglide/ru/v/0.1.0/)
 
-[![Stillglide single photo and Alpine lightbox gallery](public/stillglide.jpg)](https://dan-zakirov.github.io/stillglide/)
+[![Stillglide single photo and Alpine lightbox gallery](https://dan-zakirov.github.io/stillglide/stillglide.jpg)](https://dan-zakirov.github.io/stillglide/)
 
-## Local installation
-
-Build the archive from the repository with Node.js 22.12 or later.
+## Install from npm
 
 ```sh
-git clone https://github.com/dan-zakirov/stillglide.git
-cd stillglide
-npm ci
-npm pack
-```
-
-Copy the resulting archive into your project and run the following command there.
-
-```sh
-npm install ./stillglide-0.1.0.tgz
+npm install stillglide
 ```
 
 ```ts
@@ -39,6 +28,20 @@ const unbind = AirLightbox.bind(document);
 Call `unbind()` when the host view unmounts. For a programmatic viewer, call `AirLightbox.show(items, options)` and use the returned instance to navigate or close it.
 
 Use `AirLightbox.bind(document, { backdrop: 'blur' })` for a blurred backdrop. The default `dark` shade is translucent. Use `white` for a solid white background with dark captions. Captions keep their own space when zooming. Adjust `--air-caption-background` and `--air-caption-color` together for a custom theme.
+
+## Browser CDN
+
+Use the markup above with this stylesheet and ES module. Keep both URLs on the same release.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/stillglide@0.1.0/dist/style.css">
+<script type="module">
+  import { AirLightbox } from 'https://cdn.jsdelivr.net/npm/stillglide@0.1.0/dist/browser/index.mjs';
+  AirLightbox.bind(document);
+</script>
+```
+
+UNPKG also serves the [JavaScript module](https://unpkg.com/stillglide@0.1.0/dist/browser/index.mjs) and [stylesheet](https://unpkg.com/stillglide@0.1.0/dist/style.css). Use either provider.
 
 ## Single images
 
@@ -90,6 +93,8 @@ Use at least two pages. Motion pauses during interaction and while the track is 
 In a browser without a bundler, serve `dist/browser/index.mjs` as a JavaScript module and link `dist/style.css`. Both files come from the same package version.
 
 ## Local development
+
+Clone this repository and use Node.js 22.12 or later. To install a local build in another project, run `npm pack` after `npm ci`, copy the archive into that project and run `npm install ./stillglide-0.1.0.tgz`.
 
 ```sh
 npm ci

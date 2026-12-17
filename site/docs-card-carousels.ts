@@ -4,13 +4,13 @@ import 'stillglide/carousel.css';
 import './docs-carousel.css';
 import { siteIcon } from './docs-icons';
 
-const vacancies = [
-  ['BI Developer', 'Tableau', 'Muscat', '8-month contract', 'Build dashboards that help operations teams spot changes in demand and understand what is driving them.'],
-  ['Data Engineer', 'Data platforms', 'Hybrid', 'Full-time', 'Design reliable pipelines that bring operational data into a shared warehouse for analysis and reporting.'],
-  ['Power Platform Developer', 'Power Apps', 'Remote', '6-month contract', 'Replace manual approvals with accessible apps and workflows that teams can maintain in-house.'],
-  ['UX Researcher', 'Product research', 'Hybrid', 'Full-time', 'Plan interviews and usability studies, then turn the findings into practical changes to the product.'],
-  ['Analytics Engineer', 'Data modelling', 'Remote', 'Full-time', 'Build reusable models for finance and product teams, and document how each measure is calculated.'],
-  ['Delivery Lead', 'Project delivery', 'Muscat', '12-month contract', 'Coordinate delivery across teams and help them make clear decisions about dependencies and priorities.'],
+const posts = [
+  ['A second city in a puddle', 'Reflections', '35 mm', 'I held the camera just above the water. A tram crossed the sky upside down, and a single raindrop broke it into rings.'],
+  ['The last lit window', 'Blue hour', '50 mm', 'The office lights went out floor by floor. I waited until one warm square was left in a wall of blue glass.'],
+  ['One stop in the fog', 'Street photography', '85 mm', 'The fog hid every shop sign on the block. For a minute the whole street was a yellow coat and two bus headlights.'],
+  ['A shortcut through the market', 'Morning light', '28 mm', 'Sunlight slipped through a tear in the awning. Every few seconds a pair of hands passed through it with a bag of oranges.'],
+  ['Shadows on the stairs', 'Geometry', '50 mm', 'At noon the handrail cast a staircase of its own. I waited for someone to step from one set of lines into the other.'],
+  ['The red line home', 'Long exposure', '24 mm', 'I rested the camera on the bridge for eight seconds. The night bus vanished, leaving a red line all the way to the bend.'],
 ] as const;
 
 const routes = [
@@ -27,10 +27,10 @@ const photos = [
   ['still-water', 'Still water', 'Evergreens reflected in a quiet mountain lake'],
 ] as const;
 
-function renderVacancies(): string {
-  return vacancies.map(([title, specialty, location, contract, summary]) => `<article class="demo-job-card">
-    <header><h3>${title}</h3><ul class="demo-card-meta"><li>${specialty}</li><li>${location}</li><li>${contract}</li></ul></header>
-    <p>${summary}</p>
+function renderPosts(): string {
+  return posts.map(([title, topic, lens, text]) => `<article class="demo-post-card">
+    <header><h3>${title}</h3><ul class="demo-card-meta"><li>${topic}</li><li>${lens}</li></ul></header>
+    <p>${text}</p>
   </article>`).join('');
 }
 
@@ -49,7 +49,7 @@ function renderPhotos(assetBase: string): string {
 }
 
 const examples = {
-  jobs: { label: 'Example vacancies', render: renderVacancies, options: { center: false, infinite: false } },
+  posts: { label: 'City photo journal', render: renderPosts, options: { center: false, infinite: false } },
   routes: { label: 'Example trail routes', render: renderRoutes, options: { slidesPerPage: 1, center: false, infinite: false } },
   photos: { label: 'Alpine photo series', render: renderPhotos, options: { slidesPerPage: 1, initialSlide: 1, fill: false } },
 } as const satisfies Record<string, {

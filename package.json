@@ -1,7 +1,12 @@
 {
   "name": "stillglide",
   "version": "0.1.0",
-  "private": true,
+  "author": "Dan Zakirov",
+  "keywords": ["lightbox", "carousel", "panzoom", "gallery", "slider", "typescript", "touch"],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "license": "MIT",
   "description": "A TypeScript lightbox, carousel, and panzoom library for the web.",

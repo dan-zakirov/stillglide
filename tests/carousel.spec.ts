@@ -83,12 +83,12 @@ test('demo navigation, thumbnails and long virtual set', async ({ page }) => {
 
 test('card examples are linked from the guide and expose independent controls and source', async ({ page }) => {
   await page.goto('/v/0.1.0/guide/carousel/#responsive');
-  const guideCards = page.getByRole('region', { name: 'Example vacancies' });
-  await expect(guideCards.getByRole('heading', { name: 'BI Developer' })).toBeVisible();
+  const guideCards = page.getByRole('region', { name: 'City photo journal' });
+  await expect(guideCards.getByRole('heading', { name: 'A second city in a puddle' })).toBeVisible();
   await page.getByRole('link', { name: 'More card carousels' }).click();
   await expect(page.getByRole('heading', { name: 'Card carousels', exact: true })).toBeVisible();
 
-  const jobs = page.getByRole('region', { name: 'Example vacancies' });
+  const posts = page.getByRole('region', { name: 'City photo journal' });
   const trails = page.getByRole('region', { name: 'Example trail routes' });
   const photos = page.getByRole('region', { name: 'Alpine photo series' });
   const active = '[data-air-dot][aria-current="true"]';
@@ -101,14 +101,18 @@ test('card examples are linked from the guide and expose independent controls an
   expect(await aspectRatio(trailImage)).toBeCloseTo(16 / 9, 1);
   expect(await aspectRatio(photos.locator('[data-air-selected] img').first())).toBeCloseTo(3 / 2, 1);
   await expect(photos.locator(active)).toHaveAttribute('data-air-dot', '1');
-  await expect(jobs.getByRole('button', { name: 'Previous page' })).toBeDisabled();
-  await jobs.getByRole('button', { name: 'Next page' }).click();
-  await expect(jobs.locator(active)).toHaveAttribute('data-air-dot', '1');
+  await expect(posts.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+  await posts.getByRole('button', { name: 'Next page' }).click();
+  await expect(posts.locator(active)).toHaveAttribute('data-air-dot', '1');
   await expect(trails.locator(active)).toHaveAttribute('data-air-dot', '0');
   await expect(photos.locator(active)).toHaveAttribute('data-air-dot', '1');
 
   await page.getByText('View and download source', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'site/docs-card-carousels.ts' })).toBeVisible();
+  await page.goto('/v/0.1.0/demos/carousel-cards/?lang=ru#posts');
+  const journal = page.getByRole('region', { name: 'Городской фотодневник' });
+  await expect(journal.getByRole('heading', { name: 'Второй город в луже' })).toBeVisible();
+  await expect(journal.getByText('35 мм')).toBeVisible();
 });
 
 test('keyboard navigation keeps focus when a carousel reaches either end', async ({ page }) => {

@@ -695,7 +695,7 @@ test('a live horizontal drag reveals both neighbors, cancels and then advances',
 
   await page.mouse.move(centerX, centerY);
   await page.mouse.down();
-  const slow = Math.min(440, viewport.width * .42);
+  const slow = 32;
   for (const fraction of [.25, .5, .75, 1]) {
     await page.mouse.move(centerX - slow * fraction, centerY);
     await page.waitForTimeout(140);
@@ -711,6 +711,41 @@ test('a live horizontal drag reveals both neighbors, cancels and then advances',
   await expect(dialog.locator('.air-count')).toHaveText('2 / 3');
   await page.keyboard.press('ArrowLeft');
   await expect(dialog.locator('.air-count')).toHaveText('1 / 3');
+});
+
+test('short gallery swipes wrap in either direction without requiring a flick', async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 1920, height: 948 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const dialog = await open(page);
+  const count = dialog.locator('.air-count');
+  await page.keyboard.press('End');
+  await expect(count).toHaveText('3 / 3');
+  const { width, height } = page.viewportSize()!;
+  const start = { x: width / 2, y: height / 2 };
+  const touch = isMobile ? await page.context().newCDPSession(page) : null;
+  const drag = async (dx: number) => {
+    const end = { ...start, x: start.x + dx };
+    if (touch) {
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [end] });
+    } else {
+      await page.mouse.move(start.x, start.y);
+      await page.mouse.down();
+      await page.mouse.move(end.x, end.y, { steps: 4 });
+    }
+    // Let release velocity expire so only the gesture distance can change slides.
+    await page.waitForTimeout(140);
+    if (touch) await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    else await page.mouse.up();
+    await expect.poll(async () => (await dialog.locator('.air-slide[data-current]').boundingBox())!.x).toBeCloseTo(0, 0);
+  };
+  await drag(-18);
+  await expect(count).toHaveText('3 / 3');
+  const distance = isMobile ? 56 : 80;
+  await drag(-distance);
+  await expect(count).toHaveText('1 / 3');
+  await drag(distance);
+  await expect(count).toHaveText('3 / 3');
 });
 
 test('vertical feedback reverses for a short drag and closes in each direction', async ({ page }) => {
@@ -1387,7 +1422,7 @@ test('slideshow waits for a canceled and a committed horizontal swipe to settle'
   const progress = viewer.locator('.air-slideshow-button > .air-progress');
   await expect(progress).toHaveCount(1);
 
-  for (const [distance, before, landed] of [[120, '1 / 3', '1 / 3'], [790, '2 / 3', '3 / 3']] as const) {
+  for (const [distance, before, landed] of [[18, '1 / 3', '1 / 3'], [120, '2 / 3', '3 / 3']] as const) {
     await page.mouse.move(1100, 420);
     await page.mouse.down();
     await page.mouse.move(1100 - distance, 420, { steps: 6 });

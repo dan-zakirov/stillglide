@@ -1895,12 +1895,12 @@ export class AirLightbox extends EventTarget {
     const vx = recent ? (last.x - first.x) / elapsed : 0;
     const vy = recent ? (last.y - first.y) / elapsed : 0;
     if (drag.mode === 'horizontal') {
-      const dx = this.offset.x;
-      const traveled = Math.abs(dx) - 8;
-      const long = traveled >= this.stage.clientWidth * 0.52;
-      const speed = Math.max(1.02, this.stage.clientWidth / 500);
-      const flick = event.timeStamp - last.time < 75 && Math.abs(vx) >= speed && Math.sign(vx) === Math.sign(dx);
-      if (Math.abs(last.x - drag.start.x) > 22 && (long || flick)) this.goTo(this.index + Math.sign(dx) * (this.carousel.rtl ? 1 : -1), vx);
+      // Measure this gesture independently of any interrupted slide animation.
+      const dx = last.x - drag.start.x;
+      const distance = Math.abs(dx);
+      const threshold = clamp(this.stage.clientWidth * 0.12, 40, 80);
+      const flick = distance >= 24 && vx * Math.sign(dx) >= 0.5;
+      if (distance >= threshold || flick) this.goTo(this.index + Math.sign(dx) * (this.carousel.rtl ? 1 : -1), vx);
       else this.restorePosition();
     } else if (drag.mode === 'vertical') {
       const dy = this.offset.y;

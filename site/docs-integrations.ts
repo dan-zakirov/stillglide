@@ -89,10 +89,10 @@ export function integrationSections(href: LinkTo, asset: LinkTo, code: Code): Se
   return [
     {
       id: 'install',
-      title: 'Install the local package',
-      html: '<p>Place the release archive in your project and run this command from the project root.</p>' +
+      title: 'Install from npm',
+      html: '<p>Run this command from the root of your project to match the examples below.</p>' +
         `<div class="integration-code integration-command">
-          ${code(`npm install ./${__STILLGLIDE_NAME__}-${__STILLGLIDE_VERSION__}.tgz`, 'bash')}${copyButton}
+          ${code(`npm install ${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__}`, 'bash')}${copyButton}
         </div>` +
         `<details class="source integration-assets"><summary>${siteIcon('chevron')} Download the sample photos</summary><div class="source-body"><p>Serve the files at <code>/photographs/</code>. With Vite, place them in <code>public/photographs/</code>.</p>
           <ul>${photographs.map(file => `<li><a href="${asset(`photographs/${file}`)}" download>${file}</a></li>`).join('')}</ul></div></details>`,

@@ -57,8 +57,8 @@ function resources(): Page {
     title: 'Changelog',
     description: 'Changes in each Stillglide release and the commands to install a saved package.',
     sections: [
-      { id: version, title: version, html: '<p>The first local candidate includes AirLightbox for modal media, AirCarousel for swipeable tracks, and AirPanzoom for interactive scaling. It includes the optional AirAutoscroll module, interactive guides, runnable examples and browser ES modules.</p>' },
-      { id: 'updating', title: 'Updating an installation', html: `<p>Install the exact release archive and update JavaScript and CSS together. If the site hosts more than one release, keep each version’s examples and assets under its own entry.</p><p><a href="${asset('versions/')}">View available versions</a></p>` },
+      { id: version, title: version, html: '<p>The first release includes AirLightbox for modal media, AirCarousel for swipeable tracks, and AirPanzoom for interactive scaling. It includes the optional AirAutoscroll module, interactive guides, runnable examples and browser ES modules.</p>' },
+      { id: 'updating', title: 'Updating an installation', html: `<p>Use the same release for your JavaScript and CSS. When using a CDN, update the version in both URLs.</p><p><a href="${asset('versions/')}">View available versions</a></p>` },
     ],
   };
   if (route === 'versions') return {
@@ -66,7 +66,7 @@ function resources(): Page {
     description: 'Open the documentation and examples for a specific package version.',
     sections: [
       { id: version, title: version, html: `<p class="related-links"><a href="${href('')}">Documentation</a><a href="${href('demos/')}">Examples</a><a href="${asset(`changelog/#${version}`)}">Release notes</a></p>
-      <p>Local archive <code>${__STILLGLIDE_NAME__}-${version}.tgz</code>. The candidate manifest records archive integrity and hashes for the browser build.</p>` },
+      <p class="related-links"><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${version}">npm</a><a href="${href('start/#browser')}">jsDelivr / UNPKG</a></p>` },
     ],
   };
   if (route === 'licenses') return {
@@ -101,7 +101,7 @@ function choosePage(): Page {
     title: 'Documentation',
     description: 'Learn the three Stillglide modules, run examples in the browser, and find the options that shape each interaction.',
     sections: [
-      { id: 'start', title: 'Get started', html: `<p>Install a local archive or load the browser module over HTTP.</p><a class="site-button primary-button" href="${href('start/')}">Quick start ${siteIcon('arrow-right')}</a>` },
+      { id: 'start', title: 'Get started', html: `<p>Install Stillglide from npm or use a CDN in plain HTML.</p><a class="site-button primary-button" href="${href('start/')}">Quick start ${siteIcon('arrow-right')}</a>` },
       { id: 'modules', title: 'Modules', html: moduleCards() },
       { id: 'examples', title: 'Live examples', html: demoCards('carousel', href, asset, true) + `<p><a href="${href('demos/')}">Browse all examples</a></p>` },
     ],

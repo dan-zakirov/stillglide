@@ -32,12 +32,21 @@ export function viewerChoices(href: LinkTo): Section {
 }
 
 export function quickStart(href: LinkTo): Page {
+  const cdn = (host: string) => {
+    const dist = `${host}/${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__}/dist`;
+    return code(`<link rel="stylesheet" href="${dist}/style.css">
+<script type="module">
+  import { AirLightbox } from '${dist}/browser/index.mjs';
+  AirLightbox.bind(document);
+</script>`, 'xml');
+  };
   return {
     title: 'Quick start',
     description: 'Bring one module into a page, then combine it with the others as the interface grows.',
     sections: [
-      { id: 'install', title: 'Install the package', html: '<p><a href="https://github.com/dan-zakirov/stillglide#local-installation">Build the archive from GitHub</a></p>' +
-        code(`npm install ./${__STILLGLIDE_NAME__}-${__STILLGLIDE_VERSION__}.tgz`, 'bash') + '<p>Run this from your project with the local release archive in the project directory. Install the stylesheet alongside each module. Use <code>stillglide/style.css</code> when you use all three.</p>' },
+      { id: 'install', title: 'Install from npm', html: code(`npm install ${__STILLGLIDE_NAME__}`, 'bash') +
+        '<p>Import the stylesheet for each module you use. Choose <code>stillglide/style.css</code> when you use all three.</p>' +
+        '<p><a href="#browser">Use a CDN without a bundler</a></p>' },
       viewerChoices(href),
       { id: 'first-gallery', title: 'Open your first photo', html: code(`<a href="large.webp" data-air-lightbox data-air-caption="A lake at dawn">
   <img src="small.webp" alt="Evergreens reflected in a quiet lake">
@@ -51,11 +60,9 @@ const unbind = AirLightbox.bind(document);
   { transition: 'fade', trigger: button },
 );
 // The owner may call viewer.destroy() during teardown.`) },
-      { id: 'browser', title: 'Load in the browser', html: '<p>Serve the package’s browser ESM and stylesheet over HTTP. Replace the paths below with the path where you serve the extracted package.</p>' + code(`<link rel="stylesheet" href="/npm/${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__}/dist/style.css">
-<script type="module">
-  import { AirLightbox } from '/npm/${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__}/dist/browser/index.mjs';
-  AirLightbox.bind(document);
-</script>`, 'xml') },
+      { id: 'browser', title: 'Load from a CDN', html: '<p>Choose one provider. Add the stylesheet and module to your HTML and keep both on the same version. Use the photo markup above.</p>' +
+        '<h3>jsDelivr</h3>' + cdn('https://cdn.jsdelivr.net/npm') +
+        '<h3>UNPKG</h3>' + cdn('https://unpkg.com') },
       { id: 'support', title: 'Browser support', html: '<p>Use a current browser with JavaScript modules, dialog, Pointer Events, ResizeObserver, and Web Animations. The examples work by keyboard, mouse, and touch. Embedded PDF and player controls depend on browser and provider support.</p>' + links(href, [['accessibility/', 'Accessibility and input'], ['integrations/', 'Framework and CMS setup']]) },
     ],
   };
@@ -87,7 +94,7 @@ const carousel = new AirCarousel(document.querySelector('#track'), {
   infinite: false,
   transition: 'slide',
 });`) + '<p>Put slide nodes inside the container before initializing, or pass them in the <code>slides</code> option.</p>' + links(href, [['demos/carousel-layout/', 'Try track layouts']]) },
-      { id: 'responsive', title: 'Responsive layout', html: '<p>Set slide widths in CSS and let <code>slidesPerPage: "auto"</code> group the cards that fit. Leave part of the next card in view to show that the row continues.</p><div class="card-carousel-example"><div data-card-carousel="jobs"></div></div>' + links(href, [['demos/carousel-cards/', 'More card carousels'], ['demos/carousel-layout/', 'Track layout examples'], ['api/carousel/#breakpoints', 'Breakpoint options']]) + '<p>Use breakpoints for options that change with the viewport. The vertical axis uses a fixed viewport height, and adaptive height follows the current horizontal page.</p>' },
+      { id: 'responsive', title: 'Responsive layout', html: '<p>Set slide widths in CSS and let <code>slidesPerPage: "auto"</code> group the cards that fit. Leave part of the next card in view to show that the row continues.</p><div class="card-carousel-example"><div data-card-carousel="posts"></div></div>' + links(href, [['demos/carousel-cards/', 'More card carousels'], ['demos/carousel-layout/', 'Track layout examples'], ['api/carousel/#breakpoints', 'Breakpoint options']]) + '<p>Use breakpoints for options that change with the viewport. The vertical axis uses a fixed viewport height, and adaptive height follows the current horizontal page.</p>' },
       { id: 'virtual-slides', title: 'Virtual and lazy slides', html: '<p>Provide slide data and a render callback for long tracks. Keep nearby media ready with <code>preload</code> and use <code>data-lazy-src</code> on images whose source is loaded as their slide approaches. Call <code>appendSlide()</code> as the track approaches its end to extend it during a drag.</p>' + links(href, [['api/carousel/#preload', 'Preload options'], ['demos/carousel-data/', 'Try editing a collection']]) },
       { id: 'effects', title: 'Effects and drag', html: '<p>Compare a slide, fade, crossfade, classic swap, or no effect. A custom effect can read animation progress to apply opacity or transforms. Drag-free mode keeps the released position instead of choosing a snap point.</p>' + links(href, [['api/carousel/#transition', 'Transition options'], ['demos/carousel-motion/', 'Compare effects']]) },
       { id: 'plugins', title: 'Controls and synchronization', html: '<p>Configure Navigation, Dots, Autoplay, and Thumbnails on the track. Use Sync to keep a main track and navigation track aligned. A Lightbox can start from the selected slide and return to it after closing.</p>' + links(href, [['api/carousel/#plugins', 'Carousel controls'], ['demos/composition/', 'View the composition']]) },

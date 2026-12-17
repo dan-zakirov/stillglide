@@ -231,8 +231,7 @@ const messages: Record<string, string> = {
   "Floor plan controls": "Управление планом",
   "Select a room to explore the ground floor.": "Выберите помещение на плане первого этажа.",
   "Image gallery": "Фотогалерея",
-  "Carousel controls": "Управление каруселью",
-  "Build the archive from GitHub": "Как собрать архив из исходников на GitHub"
+  "Carousel controls": "Управление каруселью"
 };
 
 if (document.body.hasAttribute('data-route')) {

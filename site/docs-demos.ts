@@ -26,7 +26,7 @@ const instructions: Record<Exclude<Demo['slug'], 'carousel-cards'>, string> = {
 };
 
 const cardExamples = [
-  { id: 'vacancies', title: 'Vacancy cards', kind: 'jobs', instruction: 'Swipe or use the controls to browse a list of example vacancies. The track groups cards as the available width changes.' },
+  { id: 'posts', title: 'Photo journal posts', kind: 'posts', instruction: 'Swipe through the photo journal or use the arrows. The number of posts per page adapts to the available space.' },
   { id: 'route-cards', title: 'Trail cards', kind: 'routes', instruction: 'Browse one card at a time. Each uses a photograph, a short description, and route details.' },
   { id: 'photo-series', title: 'Photo series', kind: 'photos', instruction: 'Browse a centered photograph with a caption. The neighboring frames stay in view and the sequence loops.' },
 ] as const;
@@ -180,8 +180,8 @@ export function enableSource(demo: Demo): void {
           { path: 'site/library-plan.ts', read: () => import('./library-plan.ts?raw') },
         ])].map(async file => ({ path: file.path, source: (await file.read()).default }))),
       ];
-      content.innerHTML = `<p>Save all files beside index.html. Use the downloaded filenames without the <code>site/</code> prefix. Copy <code>photographs/</code> and <code>media/</code> from the root of the static Stillglide build into a <code>public/</code> folder in that directory. Place the local package archive next to <code>index.html</code> and run:</p>
-        ${code(`npm install ./${__STILLGLIDE_NAME__}-${__STILLGLIDE_VERSION__}.tgz lucide@1.89.0
+      content.innerHTML = `<p>Save all files beside index.html. Use the downloaded filenames without the <code>site/</code> prefix. Copy <code>photographs/</code> and <code>media/</code> from the <a href="https://github.com/dan-zakirov/stillglide/tree/dev/public">sample files</a> into the <code>public/</code> folder in that directory. Run these commands from the example directory.</p>
+        ${code(`npm install ${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__} lucide@1.89.0
 npm install --save-dev --save-exact vite@8.4.2
 npx vite --host 127.0.0.1`, 'bash')}` + entries.map((file, index) => `<div class="source-header">
         <h3>${file.path}</h3>
