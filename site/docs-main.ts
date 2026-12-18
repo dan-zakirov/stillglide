@@ -57,7 +57,7 @@ function resources(): Page {
     title: 'Changelog',
     description: 'Changes in each Stillglide release and the commands to install a saved package.',
     sections: [
-      { id: '0.1.1', title: '0.1.1', html: '<p>Zoomed photos now extend behind the controls. Panning stops at the edges of the viewer, and captions stay in place.</p>' },
+      { id: '0.1.1', title: '0.1.1', html: '<p>Zoomed photos now extend behind the controls. Panning stops at the edges of the viewer, and captions stay in place.</p><p>Right-to-left carousels now align the first slide with the right edge, keeping adjacent cards in view.</p>' },
       { id: '0.1.0', title: '0.1.0', html: '<p>The first release includes AirLightbox for modal media, AirCarousel for swipeable tracks, and AirPanzoom for interactive scaling. It includes the optional AirAutoscroll module, interactive guides, runnable examples and browser ES modules.</p>' },
       { id: 'updating', title: 'Updating an installation', html: `<p>Use the same release for your JavaScript and CSS. When using a CDN, update the version in both URLs.</p><p><a href="${asset('versions/')}">View available versions</a></p>` },
     ],

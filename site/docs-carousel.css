@@ -32,12 +32,26 @@
   height: clamp(150px, 30cqi, 210px);
 }
 
-.inline-carousel.carousel-axis:not([data-air-axis="y"]) .inline-layout-card img {
-  height: clamp(130px, 24cqi, 190px);
+.inline-carousel.carousel-axis {
+  --air-carousel-gap: 12px;
+  --pair-size: calc((100% - var(--air-carousel-gap)) / 2);
+  --air-carousel-height: clamp(300px, 55cqi, 420px);
 }
 
-.inline-carousel.carousel-axis:not([data-air-axis="y"]) .inline-layout-card:nth-child(even) img {
-  height: clamp(190px, 34cqi, 270px);
+.inline-carousel.carousel-axis[data-group="2"] { --air-carousel-slide-size: var(--pair-size); }
+@container (min-width: 34rem) {
+  .inline-carousel.carousel-axis[data-group="auto"] { --air-carousel-slide-size: var(--pair-size); }
+}
+
+.inline-carousel.carousel-axis figure > img { height: clamp(190px, 38cqi, 310px); }
+.inline-carousel.carousel-axis[data-adaptive][data-group="1"] .air-carousel__slide:nth-child(even) img,
+.inline-carousel.carousel-axis[data-adaptive]:not([data-group="1"]) .air-carousel__slide:nth-child(n+3) img {
+  height: clamp(250px, 51cqi, 410px);
+}
+.inline-carousel.carousel-axis[data-air-axis="y"] :is(figure, img) { height: 100%; }
+.inline-carousel.carousel-axis figcaption { max-width: calc(100% - 24px); }
+@media (prefers-reduced-motion: no-preference) {
+  .carousel-axis[data-adaptive] .air-carousel__track { transition: height 220ms ease; }
 }
 
 .inline-carousel.carousel-sync figure > img {

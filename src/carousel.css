@@ -48,7 +48,7 @@
 }
 
 .air-carousel[data-air-rtl="true"] > .air-carousel__viewport > .air-carousel__track > .air-carousel__slide {
-  inset-inline: auto 0;
+  inset-inline: 0 auto;
   direction: rtl;
 }
 

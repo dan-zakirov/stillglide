@@ -582,11 +582,16 @@ details[data-source-motion="closing"] > summary .site-icon-chevron { transform: 
   .demo-controls:has(select[name="level"]) { grid-template-columns: minmax(145px, 200px) auto 1fr; }
   .demo-controls:has(select[name="transition"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
 }
-@container (max-width: 609px) {
-  .demo-controls:has(select[name="axis"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.demo-controls:has(select[name="axis"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 4px;
+  margin-bottom: 12px;
 }
-@container (max-width: 330px) {
+.demo-controls .site-checkbox:has(input:disabled) { color: var(--muted); cursor: default; }
+.demo-controls .site-checkbox input:disabled { opacity: .5; cursor: default; }
+@container (max-width: 390px) {
   .demo-controls:has(select[name="axis"]) { grid-template-columns: minmax(0, 1fr); }
+  .demo-controls:has(select[name="axis"]) label:has(select) + label:has(select) { margin-top: 8px; }
 }
 .media-links, .demo-action-grid {
   display: grid;
@@ -793,10 +798,6 @@ details[data-source-motion="closing"] > summary .site-icon-chevron { transform: 
   background: #fff;
   font-size: .79rem;
 }
-.inline-carousel:has(.inline-layout-card) { --air-carousel-slide-size: 55%; --air-carousel-gap: 8px; }
-.inline-carousel .inline-layout-card img { height: clamp(140px, 25vw, 310px); }
-.inline-carousel .inline-layout-card:nth-child(even) img { height: clamp(160px, 28vw, 340px); }
-.inline-carousel[data-air-axis="y"] .inline-layout-card :is(figure, img) { height: 100%; }
 .demo-controls input[type="number"] { width: 5.2rem; }
 .demo-controls .slide-jump, .slide-edits { display: flex; align-items: center; gap: 8px; }
 .demo-controls.virtual-controls {

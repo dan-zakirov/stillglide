@@ -77,7 +77,6 @@ function mountCarousel(root: HTMLElement, slug: string, assetBase: string): void
     return {
       thumbnail: `${src}-small.webp`,
       thumbnailLabel: caption,
-      className: axis ? 'inline-layout-card' : '',
       render: () => {
         const figure = document.createElement('figure');
         const image = document.createElement('img');
@@ -101,12 +100,16 @@ function mountCarousel(root: HTMLElement, slug: string, assetBase: string): void
     if (axis) {
       const direction = data.get('axis');
       const group = data.get('group');
+      const adaptive = form!.querySelector<HTMLInputElement>('[name="adaptive"]')!;
+      adaptive.disabled = direction === 'y';
+      stage.dataset.group = String(group);
+      stage.toggleAttribute('data-adaptive', adaptive.checked && !adaptive.disabled);
       return {
         axis: direction === 'y' ? 'y' : 'x',
         direction: direction === 'rtl' ? 'rtl' : 'ltr',
         slidesPerPage: group === 'auto' ? 'auto' : Number(group),
         preload: photographs.length,
-        adaptiveHeight: data.has('adaptive'),
+        adaptiveHeight: adaptive.checked && !adaptive.disabled,
         dragFree: data.has('free'),
       };
     }

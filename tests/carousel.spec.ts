@@ -81,6 +81,61 @@ test('demo navigation, thumbnails and long virtual set', async ({ page }) => {
   await expect(page.locator('#virtual-count')).toHaveText(/of 65 rendered/);
 });
 
+test('axis example fits whole slides and only changes height when requested', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/v/0.1.1/demos/carousel-layout/?lang=ru#axis-and-sizing');
+  const demo = page.locator('#axis-and-sizing');
+  const axis = demo.locator('[name="axis"]');
+  const group = demo.locator('[name="group"]');
+  const adaptive = demo.locator('[name="adaptive"]');
+  const viewport = demo.locator('.air-carousel__viewport');
+  const sizes = () => viewport.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    const [a, b] = Array.from(el.querySelectorAll('figure'), slide => slide.getBoundingClientRect());
+    const edge = (v: number) => Math.round(v);
+    return {
+      first: edge(a.width - box.width), height: edge(a.height - b.height),
+      ltr: [edge(a.left - box.left), edge(b.left - a.right), edge(box.right - b.right)],
+      rtl: [edge(box.right - a.right), edge(a.left - b.right), edge(b.left - box.left)],
+      vertical: [edge(a.top - box.top), edge(b.top - a.bottom), edge(box.bottom - b.bottom)],
+    };
+  });
+  await expect(viewport).toBeVisible();
+  await expect.poll(sizes).toMatchObject({ first: 0, height: 0 });
+  await group.selectOption('2');
+  await expect.poll(sizes).toMatchObject({ ltr: [0, 12, 0], height: 0 });
+  await expect(demo.locator('[data-air-dot]')).toHaveCount(2);
+  await axis.selectOption('rtl');
+  await expect.poll(sizes).toMatchObject({ rtl: [0, 12, 0] });
+  await axis.selectOption('y');
+  await expect(adaptive).toBeDisabled();
+  await expect.poll(sizes).toMatchObject({ vertical: [0, 12, 0] });
+  await axis.selectOption('x');
+  await group.selectOption('1');
+  await adaptive.check();
+  const height = () => viewport.evaluate(el => el.clientHeight);
+  const initial = await height();
+  await demo.locator('[data-air-next]').click();
+  await expect.poll(height).toBeGreaterThan(initial);
+  await adaptive.uncheck();
+  await expect.poll(height).toBe(initial);
+});
+
+test('guide breakpoints change the page size at 560px in both directions', async ({ page }) => {
+  await page.goto('/v/0.1.1/guide/carousel/#multiple');
+  const track = page.locator('#multiple-track');
+  for (const width of [561, 560, 561]) {
+    await page.setViewportSize({ width, height: 800 });
+    const count = width > 560 ? 4 : 2;
+    await expect(track.locator('[data-air-dot]')).toHaveCount(12 / count);
+    await expect.poll(() => track.evaluate(el => {
+      const viewport = el.querySelector('.air-carousel__viewport')!.getBoundingClientRect();
+      const slide = el.querySelector('.air-carousel__slide')!.getBoundingClientRect();
+      return Math.round((viewport.width + 8) / (slide.width + 8));
+    })).toBe(count);
+  }
+});
+
 test('card examples are linked from the guide and expose independent controls and source', async ({ page }) => {
   await page.goto('/v/0.1.1/guide/carousel/#responsive');
   const guideCards = page.getByRole('region', { name: 'City photo journal' });

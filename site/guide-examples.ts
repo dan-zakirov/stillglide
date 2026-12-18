@@ -165,13 +165,16 @@ const diagramStyles = `.number-track {
 
 const layouts = [
   ['basic', 'One slide', 'Drag the panel, choose a dot or use the arrow keys. Each number represents one slide.'],
-  ['multiple', 'Multiple slides', 'Four panels fit on a wide track, two on a phone. Subtract the gaps before dividing the width. The dots count pages, not individual panels.'],
+  ['multiple', 'Multiple slides', 'Resize the window. At 560 px or less, the breakpoints option changes the page size from four slides to two. A matching CSS media query adjusts their widths and keeps the gap at 8 px.'],
   ['vertical', 'Vertical track', 'Set the axis to y and give the viewport a height. Swipe up or down, or use the vertical arrow keys.'],
 ] as const;
 
 const trackOptions = {
   basic: { transition: 'slide' },
-  multiple: { transition: 'slide', slidesPerPage: 'auto', center: false },
+  multiple: {
+    transition: 'slide', slidesPerPage: 4, center: false,
+    breakpoints: { '(max-width: 560px)': { slidesPerPage: 2 } },
+  },
   vertical: { transition: 'slide', axis: 'y' },
   crossfade: { transition: 'crossfade', infinite: true, dots: false, autoplay: { timeout: 4200, pauseOnHover: true } },
 } as const;
