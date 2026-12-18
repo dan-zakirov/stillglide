@@ -87,14 +87,10 @@ export function demoPage(demo: Demo, url: LinkTo): Page {
     description: demo.description,
     sections: [
       ...examples,
-      { id: 'source', title: 'Source files', html: sourcePanel() },
+      { id: 'source', title: 'Source files', html: sourcePanel(demo) },
       { id: 'settings', title: 'Related settings', html: `<p><a href="${url(`api/${demo.module}/#${api}`)}">API and settings</a> · <a href="${url(`guide/${demo.module}/`)}">Module guide</a></p>` },
     ],
   };
-}
-
-export function sourcePanel(): string {
-  return `<details class="source" data-demo-source><summary>${siteIcon('chevron')} View and download source</summary><div class="source-body" aria-live="polite"></div></details>`;
 }
 
 const sources = [
@@ -102,6 +98,30 @@ const sources = [
   { path: 'site/site.css', read: () => import('./site.css?raw') },
   { path: 'site/docs-carousel.css', read: () => import('./docs-carousel.css?raw') },
 ];
+
+function sourceFiles(demo: Demo) {
+  return demo.slug === 'carousel-cards'
+    ? [{ path: 'site/docs-card-carousels.ts', read: () => import('./docs-card-carousels.ts?raw') }, ...sources]
+    : [
+      { path: 'site/docs-live.ts', read: () => import('./docs-live.ts?raw') },
+      ...sources,
+      { path: 'site/library-plan.ts', read: () => import('./library-plan.ts?raw') },
+    ];
+}
+
+export function sourcePanel(demo: Demo): string {
+  const paths = sourceFiles(demo).map(file => file.path).join(' ');
+  return `<details class="source" data-demo-source="${demo.slug}">
+    <summary>${siteIcon('chevron')} View and download source</summary>
+    <div class="source-body" aria-live="polite">
+      <p>Save all files beside index.html. Use the downloaded filenames without the <code>site/</code> prefix. Copy <code>photographs/</code> and <code>media/</code> from the <a href="https://github.com/dan-zakirov/stillglide/tree/dev/public">sample files</a> into the <code>public/</code> folder in that directory. Run these commands from the example directory.</p>
+        ${code(`npm install ${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__} lucide@1.89.0
+npm install --save-dev --save-exact vite@8.4.2
+npx vite --host 127.0.0.1`, 'bash')}
+      <div data-source-files="${paths}"><h3>index.html</h3>${code(bootstrap(demo), 'xml')}</div>
+    </div>
+  </details>`;
+}
 
 function bootstrap(demo: Demo): string {
   const cards = demo.slug === 'carousel-cards';
@@ -164,26 +184,18 @@ export async function activateDemo(demo: Demo, assetBase: string): Promise<void>
 
 export function enableSource(demo: Demo): void {
   const details = document.querySelector<HTMLDetailsElement>('[data-demo-source]')!;
-  const content = details.querySelector<HTMLElement>('.source-body')!;
+  const content = details.querySelector<HTMLElement>('[data-source-files]')!;
   let loading = false;
   const load = async () => {
     if (!details.open || loading) return;
     loading = true;
     content.textContent = 'Loading source…';
     try {
-      const liveSource = demo.slug === 'carousel-cards'
-        ? { path: 'site/docs-card-carousels.ts', read: () => import('./docs-card-carousels.ts?raw') }
-        : { path: 'site/docs-live.ts', read: () => import('./docs-live.ts?raw') };
       const entries = [
         { path: 'index.html', source: bootstrap(demo) },
-        ...await Promise.all([liveSource, ...sources, ...(demo.slug === 'carousel-cards' ? [] : [
-          { path: 'site/library-plan.ts', read: () => import('./library-plan.ts?raw') },
-        ])].map(async file => ({ path: file.path, source: (await file.read()).default }))),
+        ...await Promise.all(sourceFiles(demo).map(async file => ({ path: file.path, source: (await file.read()).default }))),
       ];
-      content.innerHTML = `<p>Save all files beside index.html. Use the downloaded filenames without the <code>site/</code> prefix. Copy <code>photographs/</code> and <code>media/</code> from the <a href="https://github.com/dan-zakirov/stillglide/tree/dev/public">sample files</a> into the <code>public/</code> folder in that directory. Run these commands from the example directory.</p>
-        ${code(`npm install ${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__} lucide@1.89.0
-npm install --save-dev --save-exact vite@8.4.2
-npx vite --host 127.0.0.1`, 'bash')}` + entries.map((file, index) => `<div class="source-header">
+      content.innerHTML = entries.map((file, index) => `<div class="source-header">
         <h3>${file.path}</h3>
         <div><button class="copy-code" data-copy-index="${index}" type="button">${copyLabel()}</button>
         <button class="copy-code" data-download-index="${index}" type="button">${siteIcon('download', 16)} Download</button></div>

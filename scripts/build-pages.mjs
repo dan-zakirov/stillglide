@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { candidateServer, sitePrefix } from './serve-candidate.mjs';
+import { article, markdown, collections } from './markdown.mjs';
 
 const { homepage, version } = JSON.parse(await readFile('package.json', 'utf8'));
 const root = new URL(homepage).pathname;
@@ -11,6 +12,8 @@ const files = (await readdir(output, { recursive: true }))
   .map(file => file.replaceAll('\\', '/'))
   .filter(file => file.endsWith('.html') && !file.startsWith('media/')).sort();
 const pages = new Map();
+const articles = [];
+const sources = new Set();
 const urls = [];
 const titles = new Set();
 const descriptions = new Set();
@@ -37,13 +40,20 @@ try {
       const url = homepage + prefix + path;
       await tab.goto(origin + sitePrefix + path + '?lang=' + lang);
       await tab.waitForFunction(() => window.initialContent);
-      const result = await tab.evaluate(render, { lang, root, template, url, homepage, path, version });
+      const md = prefix + file.replace(/\.html$/, '.md');
+      const result = await tab.evaluate(render, { lang, root, template, url, homepage, path, version, md, file });
       if (file !== '404.html') {
         assert(result.description && !descriptions.has(result.description), 'Missing or duplicate description at ' + url);
         assert(result.title && !titles.has(result.title), 'Missing or duplicate title at ' + url);
         descriptions.add(result.description);
         titles.add(result.title);
         urls.push(url);
+        const content = await tab.evaluate(article, { html: result.html, url });
+        const text = markdown(content, url, version, lang);
+        pages.set(md, text);
+        articles.push({ lang, path, md, text, title: result.heading, description: result.description });
+        for (const source of result.files) sources.add(source);
+        if (result.example) pages.set(result.example.path, result.example.code);
       }
       pages.set(prefix + file, result.html);
     }
@@ -53,12 +63,17 @@ try {
   server.close();
 }
 
+for (const source of sources) {
+  assert(/^(?:index\.html|examples\/[\w-]+\.html|site\/[\w-]+\.(?:ts|css))$/.test(source), source);
+  pages.set('sources/' + source + '.txt', await readFile(source, 'utf8'));
+}
+for (const [path, content] of collections(articles, homepage, version)) pages.set(path, content);
 for (const [file, html] of pages) {
   const target = join(output, file);
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, html);
   // Keep old patch links usable without indexing duplicate documentation.
-  if (file.startsWith('v/') || file.startsWith('ru/v/')) {
+  if (file.endsWith('.html') && (file.startsWith('v/') || file.startsWith('ru/v/'))) {
     const previous = join(output, file.replace(`v/${version}/`, 'v/0.1.0/'));
     const path = root + file.replace(/index\.html$/, '');
     await mkdir(dirname(previous), { recursive: true });
@@ -76,7 +91,7 @@ await writeFile(join(output, 'sitemap.xml'), [
 await writeFile(join(output, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + homepage + 'sitemap.xml\n');
 console.log('Generated ' + urls.length + ' localized pages and a custom 404.');
 
-function render({ lang, root, template, url, homepage, path, version }) {
+function render({ lang, root, template, url, homepage, path, version, md, file }) {
   const ru = lang === 'ru';
   const doc = new DOMParser().parseFromString(template, 'text/html');
   doc.documentElement.lang = lang;
@@ -113,6 +128,67 @@ function render({ lang, root, template, url, homepage, path, version }) {
   const heading = doc.querySelector('h1')?.textContent.trim();
   if (!heading || doc.querySelectorAll('h1').length !== 1) throw Error('Expected one heading at ' + url);
   const local = (en, russian) => ru ? russian : en;
+  const files = [];
+  let example;
+  function link(parent, text, target) {
+    const anchor = doc.createElement('a');
+    anchor.href = root + target;
+    anchor.textContent = text;
+    parent.append(anchor);
+  }
+  const footer = doc.querySelector('.site-footer nav');
+  link(footer, 'Markdown', md);
+  link(footer, 'llms.txt', (ru ? 'ru/' : '') + 'llms.txt');
+  add('link', { rel: 'alternate', type: 'text/markdown', href: homepage + md });
+  add('link', { rel: 'help', type: 'text/plain', href: homepage + (ru ? 'ru/' : '') + 'llms.txt' });
+  const panel = doc.querySelector('[data-source-files]');
+  if (panel) {
+    const slug = panel.closest('[data-demo-source]').dataset.demoSource;
+    example = { path: 'sources/' + slug + '/index.html.txt', code: panel.querySelector('code').textContent };
+    files.push(...panel.dataset.sourceFiles.split(' '));
+    if (route.startsWith('guide:')) files.push('site/guide-examples.ts');
+  } else if (!path || path.startsWith('examples/')) {
+    files.push(file, 'site/site.css', 'site/docs-icons.ts', 'site/language.ts');
+    if (path) {
+      files.push('site/' + path.slice('examples/'.length, -5) + '-demo.ts');
+      if (path === 'examples/panzoom.html') files.push('site/library-plan.ts');
+    } else {
+      files.push('site/main.ts', 'site/home-showcase.ts', 'site/home-showcase.css',
+        'site/ribbon.ts', 'site/ribbon.css', 'site/ribbon-markup.ts');
+      for (const id of ['html-source', 'ts-source']) {
+        doc.getElementById(id).textContent = document.getElementById(id).textContent;
+      }
+    }
+  }
+  if (files.length) {
+    const list = doc.createElement('ul');
+    list.className = 'source-files';
+    const entry = (label, target) => {
+      const li = doc.createElement('li');
+      link(li, label, target);
+      list.append(li);
+    };
+    if (example) entry('index.html', example.path);
+    for (const source of files) entry(source, 'sources/' + source + '.txt');
+    if (panel) panel.before(list);
+    else if (!path) doc.querySelector('#source .source-body').append(list);
+    else {
+      const section = doc.createElement('section');
+      section.innerHTML = '<h2>' + local('Source files', 'Исходные файлы') + '</h2>';
+      section.append(list);
+      doc.querySelector('main').append(section);
+    }
+  }
+  if (doc.querySelector('[role="tabpanel"]')) {
+    for (const tab of doc.querySelectorAll('[role="tabpanel"]')) {
+      tab.dataset.label = doc.getElementById(tab.getAttribute('aria-labelledby')).textContent.trim();
+    }
+    const fallback = doc.createElement('noscript');
+    fallback.innerHTML = `<style>.integration-tab-bar:has([role=tablist]) {display:none}
+      [role=tabpanel][hidden] {display:block!important}
+      [role=tabpanel]::before {content:attr(data-label);display:block;font-weight:600;margin-block:1rem}</style>`;
+    doc.head.append(fallback);
+  }
   const custom = {
     '': [
       local('Stillglide - JavaScript Lightbox, Carousel and Panzoom', 'Stillglide - лайтбокс, карусель и масштабирование на JavaScript'),
@@ -157,14 +233,17 @@ function render({ lang, root, template, url, homepage, path, version }) {
     image, 'image:width': '1440', 'image:height': '754', 'image:alt': alt,
   })) add('meta', { property: 'og:' + key, content });
   const schema = {
-    '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url, inLanguage: lang,
+    '@context': 'https://schema.org', '@type': path.startsWith('v/') ? 'TechArticle' : 'WebPage',
+    name: title, headline: heading, description, url, inLanguage: lang,
+    author: { '@type': 'Person', name: 'Dan Zakirov' },
     isPartOf: { '@type': 'WebSite', name: 'Stillglide', url: homepage },
     about: {
       '@type': 'SoftwareSourceCode', name: 'Stillglide', programmingLanguage: 'TypeScript',
+      url: homepage, sameAs: 'https://www.npmjs.com/package/stillglide',
       codeRepository: 'https://github.com/dan-zakirov/stillglide', license: 'https://opensource.org/license/mit',
       author: { '@type': 'Person', name: 'Dan Zakirov' }, version,
     },
   };
   add('script', { type: 'application/ld+json' }, JSON.stringify(schema).replaceAll('<', '\\u003c'));
-  return { title, description, html: '<!doctype html>\n' + doc.documentElement.outerHTML };
+  return { title, heading, description, files, example, html: '<!doctype html>\n' + doc.documentElement.outerHTML };
 }

@@ -29,6 +29,23 @@ try {
   assert.equal(new Set(urls).size, urls.length);
   const paths = new Set(urls.map(url => new URL(url).pathname));
   const links = new Set();
+  const collections = {};
+  async function textFile(path) {
+    const response = await page.request.get(origin + path);
+    assert.equal(response.status(), 200, path);
+    const text = await response.text();
+    assert(text.trim() && !text.startsWith('<!doctype html>'), path);
+    return text;
+  }
+  for (const lang of ['en', 'ru']) {
+    const prefix = root + (lang === 'ru' ? 'ru/' : '');
+    const index = await textFile(prefix + 'llms.txt');
+    const full = await textFile(prefix + 'llms-full.txt');
+    assert(index.includes('guide/lightbox/index.md') && index.includes('llms-full.txt'));
+    assert(full.includes('npm install stillglide') && full.includes('AirLightbox.bind'));
+    collections[lang] = { index, full };
+  }
+  let panels = 0;
   for (const url of urls) {
     assert(url.startsWith(homepage));
     const path = new URL(url).pathname;
@@ -46,6 +63,9 @@ try {
       return {
         lang: doc.documentElement.lang, title: doc.title, heading: doc.querySelectorAll('h1').length,
         canonical: doc.querySelector('link[rel="canonical"]')?.href,
+        markdown: doc.querySelector('link[rel="alternate"][type="text/markdown"]')?.href,
+        code: doc.querySelector('[data-source-files] pre code')?.textContent,
+        files: doc.querySelectorAll('.source-files a').length,
         alternates: Array.from(doc.querySelectorAll('link[hreflang]'), a => a.href),
         description: value('meta[name="description"]'), image: value('meta[property="og:image"]'),
         og: value('meta[property="og:url"]'), json: JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent).url,
@@ -53,6 +73,21 @@ try {
       };
     }, html);
     assert.equal(meta.lang, lang, url);
+    const md = url.endsWith('/') ? url + 'index.md' : url.replace(/\.html$/, '.md');
+    assert.equal(meta.markdown, md);
+    const text = await textFile(new URL(md).pathname);
+    assert(text.startsWith('# ') && text.includes('](' + url + ')'), md);
+    assert.equal((text.match(/^```/gm) ?? []).length % 2, 0, md);
+    assert(collections[lang].index.includes('](' + md + ')'), md);
+    assert(collections[lang].full.includes(text.trimEnd()), md);
+    if (/\/(?:demos|guide)\/[^/]+\/$/.test(path)) {
+      assert(meta.code?.includes('<!doctype html>') && text.includes(meta.code), url);
+      assert(meta.files >= 5 && text.includes(homepage + 'sources/'), url);
+      panels++;
+    }
+    if (path === root || path === root + 'ru/' || path.includes('/examples/')) {
+      assert(meta.files && text.includes(homepage + 'sources/'), url);
+    }
     assert.equal(meta.heading, 1, url);
     assert(meta.title && meta.description && meta.image && meta.alternates.includes(other), url);
     for (const address of [meta.canonical, meta.og, meta.json]) assert.equal(address, url);
@@ -75,6 +110,18 @@ try {
     if (!response.ok()) errors.add(response.status() + ' ' + path);
   }
 
+  const noScript = await browser.newPage({ javaScriptEnabled: false });
+  const docs = base + 'ru/v/' + version + '/';
+  await noScript.goto(docs + 'demos/photos/');
+  await noScript.locator('[data-demo-source] summary').click();
+  await noScript.locator('[data-source-files] pre').waitFor();
+  await noScript.locator('.source-files a').first().waitFor();
+  await noScript.goto(docs + 'integrations/');
+  assert.equal(await noScript.locator('[role=tabpanel]:visible').count(), await noScript.locator('[role=tabpanel]').count());
+  await noScript.close();
+  await page.goto(docs + 'demos/photos/');
+  await page.locator('[data-demo-source] summary').click();
+  await page.locator('[data-download-index]').first().waitFor();
   const guide = 'v/' + version + '/guide/lightbox/';
   await page.goto(base + 'ru/v/0.1.0/start/?ref=bookmark#browser');
   await page.waitForURL(base + 'ru/v/' + version + '/start/?ref=bookmark#browser');
@@ -93,7 +140,7 @@ try {
   await page.locator('h1').waitFor();
   assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
   assert.deepEqual([...errors], []);
-  console.log('Checked ' + urls.length + ' pages, ' + links.size + ' assets, language switching, lightbox and 404.');
+  console.log('Checked ' + urls.length + ' HTML/Markdown pairs, ' + panels + ' source panels, ' + links.size + ' assets, language switching, lightbox and 404.');
 } finally {
   await browser.close();
   server?.close();

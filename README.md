@@ -6,6 +6,8 @@ Stillglide is a TypeScript library for image lightboxes, touch carousels and pan
 
 [![Stillglide single photo and Alpine lightbox gallery](https://dan-zakirov.github.io/stillglide/stillglide.jpg)](https://dan-zakirov.github.io/stillglide/)
 
+[Markdown index](https://dan-zakirov.github.io/stillglide/llms.txt) · [Full documentation](https://dan-zakirov.github.io/stillglide/llms-full.txt) · [На русском](https://dan-zakirov.github.io/stillglide/ru/llms.txt)
+
 ## Install from npm
 
 ```sh

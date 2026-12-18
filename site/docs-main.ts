@@ -120,9 +120,9 @@ function choosePage(): Page {
   if (module && sectionGroup === 'guide') {
     const page = guide(module.slug, href);
     const introCount = module.slug === 'lightbox' ? 2 : 1;
-    const preview = guidePreviews[module.slug];
+    const preview = demos.find(demo => demo.slug === guidePreviews[module.slug])!;
     return { ...page, sections: [
-      { id: 'live-preview', title: 'Try it', html: `<div id="guide-preview" data-guide-demo="${preview}"></div>${sourcePanel()}` },
+      { id: 'live-preview', title: 'Try it', html: `<div id="guide-preview" data-guide-demo="${preview.slug}"></div>${sourcePanel(preview)}` },
       ...page.sections.slice(0, introCount),
       ...guideExamples(module.slug, asset),
       ...page.sections.slice(introCount),
