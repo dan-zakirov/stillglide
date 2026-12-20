@@ -123,9 +123,11 @@ try {
   await page.locator('[data-demo-source] summary').click();
   await page.locator('[data-download-index]').first().waitFor();
   const guide = 'v/' + version + '/guide/lightbox/';
-  await page.goto(base + 'ru/v/0.1.0/start/?ref=bookmark#browser');
-  await page.waitForURL(base + 'ru/v/' + version + '/start/?ref=bookmark#browser');
-  await page.locator('#browser h2').waitFor();
+  for (const patch of ['0.1.0', '0.1.1']) {
+    await page.goto(base + 'ru/v/' + patch + '/start/?ref=bookmark#browser');
+    await page.waitForURL(base + 'ru/v/' + version + '/start/?ref=bookmark#browser');
+    await page.locator('#browser h2').waitFor();
+  }
   await page.goto(base + guide + '?lang=ru#image-only');
   await page.waitForURL(base + 'ru/' + guide + '#image-only');
   await page.locator('.doc-language [lang="en"]').click();

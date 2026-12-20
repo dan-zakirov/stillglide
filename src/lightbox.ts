@@ -1330,9 +1330,16 @@ export class AirLightbox extends EventTarget {
     });
   }
 
+  private imageControls(): HTMLElement[] {
+    // Photos animate independently of their controls. Other content fades with the entire stage.
+    return this.image && this.currentSlide
+      ? Array.from(this.currentSlide.querySelectorAll<HTMLElement>('.air-content-close, .air-slide-caption:not(:empty)'))
+      : [];
+  }
+
   private viewerPanels(): HTMLElement[] {
     const navigation = [this.previousButton, this.nextButton].filter(button => button.parentElement === this.fullscreenFrame);
-    return [this.header, this.footer, ...navigation];
+    return [this.header, this.footer, ...navigation, ...this.imageControls()];
   }
 
   toggleThumbnails(): void {
@@ -1434,7 +1441,7 @@ export class AirLightbox extends EventTarget {
     const contentFadeMs = 210;
     const shellFadeMs = 340;
     const duration = this.duration(effect === 'none' ? 0 : fadeOnly ? (animateShell ? shellFadeMs : contentFadeMs) : 280);
-    const fading = animateShell && duration ? [this.shade, this.header, this.footer].map(element => ({
+    const fading = animateShell && duration ? [this.shade, this.header, this.footer, ...this.imageControls()].map(element => ({
       element, opacity: getComputedStyle(element).opacity,
     })) : [];
     const imageStyle = image ? getComputedStyle(image) : undefined;
@@ -1443,7 +1450,11 @@ export class AirLightbox extends EventTarget {
     const fadeStart = image ? imageFrame : { opacity: getComputedStyle(content).opacity };
     this.dialog.dataset.animating = 'closing';
     this.clearPointers();
-    for (const animation of this.dialog.getAnimations({ subtree: true })) animation.cancel();
+    for (const animation of this.dialog.getAnimations({ subtree: true })) {
+      // Interrupting zoom must not snap the moving close button to its destination.
+      if (animation instanceof CSSTransition && (animation.effect as KeyframeEffect)?.target?.classList.contains('air-content-close')) continue;
+      animation.cancel();
+    }
     if (fading.length) this.dialog.dataset.uiFade = 'closing';
     const backdrop = frame ? fading.find(({ element }) => element === this.shade) : undefined;
     const animations = fading.filter(layer => layer !== backdrop).map(({ element, opacity }) => tween(
@@ -1616,6 +1627,10 @@ export class AirLightbox extends EventTarget {
     const stopSlideshow = this.state === 'open' && this.playing && this.slideReady
       && zoomed && !this.image?.hasAttribute('data-zoomed');
     this.image?.toggleAttribute('data-zoomed', zoomed);
+    // Move the close button back as soon as the return to fit starts.
+    if (this.dialog.hasAttribute('data-content-close')) {
+      this.image?.toggleAttribute('data-zoom-target', (this.imagePanzoom?.targetScale ?? scale) > 1);
+    }
     this.image?.toggleAttribute('data-rotated', angle % 180 !== 0);
     if (this.zoomButton.getAttribute('aria-pressed') !== String(zoomed)) {
       this.label(this.zoomButton, zoomed ? this.labels.zoomOut : this.labels.zoomIn);
