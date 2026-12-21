@@ -123,7 +123,7 @@ try {
   await page.locator('[data-demo-source] summary').click();
   await page.locator('[data-download-index]').first().waitFor();
   const guide = 'v/' + version + '/guide/lightbox/';
-  for (const patch of ['0.1.0', '0.1.1']) {
+  for (const patch of ['0.1.0', '0.1.1', '0.1.2']) {
     await page.goto(base + 'ru/v/' + patch + '/start/?ref=bookmark#browser');
     await page.waitForURL(base + 'ru/v/' + version + '/start/?ref=bookmark#browser');
     await page.locator('#browser h2').waitFor();

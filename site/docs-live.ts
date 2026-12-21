@@ -373,9 +373,9 @@ function mountMedia(root: HTMLElement, slug: string, assetBase: string): void {
       </main>
       </html>`);
     root.innerHTML = `<div class="demo-action-grid">
-      <a class="site-button" href="${media}lake-study.mp4" data-air-lightbox data-air-poster="${assetBase}photographs/still-water.webp">${siteIcon('video')}Play local video${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="${media}lake-study.mp4" data-air-width="900" data-air-height="600" data-air-lightbox data-air-poster="${assetBase}photographs/still-water.webp">${siteIcon('video')}Play local video${siteIcon('arrow-up-right', 16)}</a>
       <a class="site-button" href="${media}ambient-study.mp3" data-air-lightbox data-air-thumb="${assetBase}photographs/still-water.webp">${siteIcon('audio')}Play ambient audio${siteIcon('arrow-up-right', 16)}</a>
-      <a class="site-button" href="${media}field-notes.pdf" data-air-lightbox>${siteIcon('document')}Open PDF${siteIcon('arrow-up-right', 16)}</a>
+      <a class="site-button" href="${media}field-notes.pdf" data-air-width="960" data-air-height="720" data-air-lightbox>${siteIcon('document')}Open PDF${siteIcon('arrow-up-right', 16)}</a>
       <a class="site-button" href="${media}field-notes.html" data-air-lightbox data-air-type="iframe" data-air-width="680" data-air-title="Alpine field notes">${siteIcon('frame')}Open local iframe${siteIcon('arrow-up-right', 16)}</a>
       <a class="site-button" href="${media}field-notes.html" data-air-lightbox data-air-type="iframe" data-air-width="680" data-air-height="360" data-air-preload="false" data-air-title="Alpine field notes">${siteIcon('frame')}Show iframe immediately${siteIcon('arrow-up-right', 16)}</a>
       <a class="site-button" href="${trailNote}" data-air-lightbox data-air-sandbox="" data-air-title="Trail note">${siteIcon('code')}Open generated iframe${siteIcon('arrow-up-right', 16)}</a>
@@ -383,7 +383,7 @@ function mountMedia(root: HTMLElement, slug: string, assetBase: string): void {
       <a class="site-button" href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" data-air-lightbox>${siteIcon('play')}Open YouTube${siteIcon('arrow-up-right', 16)}</a>
       <a class="site-button" href="https://player.vimeo.com/video/582518956?dnt=1&amp;muted=1" data-air-lightbox data-air-title="Longboard Family on Vimeo">${siteIcon('play')}Open Vimeo${siteIcon('arrow-up-right', 16)}</a>
       <a class="site-button primary-button" href="${assetBase}photographs/still-water.webp" data-air-lightbox="mixed-media" data-air-caption="Still water">${siteIcon('carousel')}Open mixed gallery${siteIcon('arrow-up-right', 16)}</a>
-      <a href="${media}lake-study.mp4" data-air-lightbox="mixed-media" data-air-caption="Lake study" hidden>Video</a>
+      <a href="${media}lake-study.mp4" data-air-width="900" data-air-height="600" data-air-lightbox="mixed-media" data-air-caption="Lake study" hidden>Video</a>
       <a href="${media}field-notes.pdf" data-air-lightbox="mixed-media" data-air-caption="Field notes" hidden>PDF</a>
     </div>`;
   }

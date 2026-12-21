@@ -1,3 +1,5 @@
+import { icon } from './icons.js';
+
 export interface AirSlideBase {
   id?: string;
   slug?: string;
@@ -182,6 +184,8 @@ interface MediaCallbacks {
   error(): void;
   title: string;
   openSource: string;
+  expandDocument: string;
+  dragToClose: boolean;
   signal: AbortSignal;
   active: boolean;
   playback?: { previous?: AirVideoPlayback; save(state: AirVideoPlayback): void };
@@ -247,6 +251,50 @@ function copyInline(element: HTMLElement): HTMLElement {
   return copy;
 }
 
+function addDocumentControls(host: HTMLElement, label: string, signal: AbortSignal) {
+  const expand = document.createElement('button');
+  expand.type = 'button';
+  expand.className = 'air-button air-expand-document';
+  expand.title = label;
+  expand.setAttribute('aria-label', label);
+  expand.setAttribute('aria-pressed', 'false');
+  expand.innerHTML = icon('expand');
+  expand.addEventListener('click', () => {
+    expand.setAttribute('aria-pressed', String(host.toggleAttribute('data-expanded')));
+  }, { signal });
+
+  const resize = (width: number, height: number) => {
+    host.removeAttribute('data-expanded');
+    expand.setAttribute('aria-pressed', 'false');
+    host.style.setProperty('--air-media-width', `${Math.max(260, width)}px`);
+    host.style.setProperty('--air-media-height', `${Math.max(180, height)}px`);
+  };
+  expand.addEventListener('keydown', event => {
+    const dx = event.key === 'ArrowRight' ? 32 : event.key === 'ArrowLeft' ? -32 : 0;
+    const dy = event.key === 'ArrowDown' ? 32 : event.key === 'ArrowUp' ? -32 : 0;
+    if (!dx && !dy) return;
+    event.preventDefault();
+    resize(host.offsetWidth + dx, host.offsetHeight + dy);
+  }, { signal });
+  const corner = document.createElement('span');
+  corner.className = 'air-document-resize';
+  corner.setAttribute('aria-hidden', 'true');
+  corner.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    event.preventDefault();
+    corner.setPointerCapture(event.pointerId);
+    const { width, height } = host.getBoundingClientRect();
+    // Both edges move because the document stays centered.
+    const move = (next: PointerEvent) => {
+      if (next.pointerId !== event.pointerId) return;
+      resize(width + 2 * (next.clientX - event.clientX), height + 2 * (next.clientY - event.clientY));
+    };
+    corner.addEventListener('pointermove', move, { signal });
+    corner.addEventListener('lostpointercapture', () => corner.removeEventListener('pointermove', move), { once: true, signal });
+  }, { signal });
+  host.append(expand, corner);
+}
+
 export function mountMedia(item: Exclude<AirLightboxItem, AirImage>, host: HTMLElement, callbacks: MediaCallbacks): AirMountedMedia {
   const controller = new AbortController();
   const signal = AbortSignal.any([controller.signal, callbacks.signal]);
@@ -259,6 +307,9 @@ export function mountMedia(item: Exclude<AirLightboxItem, AirImage>, host: HTMLE
   const fixedHeight = Number.isFinite(height) && height > 0;
   if (Number.isFinite(width) && width > 0) host.style.setProperty('--air-media-width', `${width}px`);
   if (fixedHeight) host.style.setProperty('--air-media-height', `${height}px`);
+  const setVideoRatio = (w: number, h: number) => {
+    if (w > 0 && h > 0 && Number.isFinite(w / h)) host.style.setProperty('--air-video-ratio', String(w / h));
+  };
 
   try {
     if (item.type === 'html' || item.type === 'inline') {
@@ -328,6 +379,10 @@ export function mountMedia(item: Exclude<AirLightboxItem, AirImage>, host: HTMLE
       if (player instanceof HTMLVideoElement) {
         player.playsInline = true;
         if (poster) player.poster = poster;
+        setVideoRatio(width, height);
+        const fitVideo = () => setVideoRatio(player.videoWidth, player.videoHeight);
+        player.addEventListener('loadedmetadata', fitVideo, { signal });
+        player.addEventListener('resize', fitVideo, { signal });
       } else if (poster) {
         const artwork = document.createElement('img');
         artwork.className = 'air-audio-poster';
@@ -384,6 +439,7 @@ export function mountMedia(item: Exclude<AirLightboxItem, AirImage>, host: HTMLE
       const address = frameAddress(frameItem, inlineDocument ? source : webUrl(source.href));
       const frame = document.createElement('iframe');
       const provider = item.type === 'youtube' || item.type === 'vimeo';
+      if (provider) setVideoRatio(width, height);
       const waitForDocument = preloadsFrame(frameItem);
       const autoplay = provider && /^(1|true)$/i.test(address.searchParams.get('autoplay') ?? '');
       const fitDocument = waitForDocument && item.type === 'iframe' && frameItem.autosize !== false
@@ -425,13 +481,16 @@ export function mountMedia(item: Exclude<AirLightboxItem, AirImage>, host: HTMLE
       host.append(frame);
       if (!inlineDocument) {
         const link = document.createElement('a');
-        link.className = 'air-open-source';
+        link.className = 'air-button air-open-source';
         link.href = source.href;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.textContent = callbacks.openSource;
+        link.title = callbacks.openSource;
+        link.setAttribute('aria-label', callbacks.openSource);
+        link.innerHTML = icon('external');
         host.append(link);
       }
+      if (item.type === 'pdf') addDocumentControls(host, callbacks.expandDocument, signal);
       setActive = next => {
         if (next === active) return;
         active = next;
@@ -440,6 +499,12 @@ export function mountMedia(item: Exclude<AirLightboxItem, AirImage>, host: HTMLE
       };
       restore = () => { frame.src = 'about:blank'; };
       if (!waitForDocument) ready();
+    }
+    if (callbacks.dragToClose && !host.classList.contains('air-content-panel') && host.querySelector(':scope > :is(video, iframe)')) {
+      const grip = document.createElement('span');
+      grip.className = 'air-media-grip';
+      grip.setAttribute('aria-hidden', 'true');
+      host.append(grip);
     }
   } catch {
     error();

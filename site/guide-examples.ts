@@ -62,19 +62,35 @@ const unbind = AirImageLightbox.bind(document.querySelector<HTMLElement>('#lake-
     },
     {
       id: 'image-zoom', title: 'Single photo with zoom',
-      intro: 'Add Panzoom and its stylesheet only when you need zoom. Open the photo and try +, - and 0. The caption stays below the image. Choose a dark, blur or white backdrop.',
-      html: `<a id="ridge-photo" href="/photographs/first-light.webp" data-air-image
-   data-air-caption="Sunrise on the ridge">
-  <img src="/photographs/first-light-small.webp" alt="Sunrise on the ridge">
-</a>`,
-      css: '#ridge-photo img { display: block; width: min(100%, 420px); border-radius: 14px; }',
+      intro: 'Open either photo. Click to zoom in and click again to fit. You can also pinch, use the mouse wheel or press + and -. Press 0 to reset.',
+      html: `<div class="photo-zoom-pair">
+  <a id="forest-photo" href="/photographs/low-cloud.webp" data-air-image
+     data-air-caption="Among the pines">
+    <img src="/photographs/low-cloud-small.webp" alt="Among the pines">
+    <span>Close button only</span>
+  </a>
+  <a id="ridge-photo" href="/photographs/first-light.webp" data-air-image
+     data-air-caption="Sunrise on the ridge">
+    <img src="/photographs/first-light-small.webp" alt="Sunrise on the ridge">
+    <span>With zoom buttons</span>
+  </a>
+</div>`,
+      css: `.photo-zoom-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 20px;
+}
+.photo-zoom-pair a { display: grid; gap: 10px; cursor: zoom-in; }
+.photo-zoom-pair img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; }`,
       script: `import { AirImageLightbox } from 'stillglide/lightbox-image';
 import { AirPanzoom } from 'stillglide/panzoom';
 import 'stillglide/lightbox-image.css';
 import 'stillglide/panzoom.css';
 
-const link = document.querySelector<HTMLElement>('#ridge-photo')!;
-const unbind = AirImageLightbox.bind(link, { panzoom: AirPanzoom, backdrop: 'white' });`,
+const forest = document.querySelector<HTMLElement>('#forest-photo')!;
+const ridge = document.querySelector<HTMLElement>('#ridge-photo')!;
+const unbindForest = AirImageLightbox.bind(forest, { panzoom: AirPanzoom, zoomButtons: false });
+const unbindRidge = AirImageLightbox.bind(ridge, { panzoom: AirPanzoom, backdrop: 'white' });`,
     },
     {
       id: 'mosaic', title: 'Image layouts',
@@ -125,9 +141,9 @@ const unbind = AirImageLightbox.bind(link, { panzoom: AirPanzoom, backdrop: 'whi
     },
     {
       id: 'videos', title: 'Video',
-      intro: 'Link to an MP4 file and set a poster for the first frame. The player opens inside the viewer. For YouTube or Vimeo, use the public video URL as the link target.',
+      intro: 'Link to an MP4 and set a poster. The player reads the video dimensions. Supply the width and height in advance to reserve space. YouTube and Vimeo default to 16:9. Set both dimensions for a different aspect ratio.',
       html: `<div id="film-example">
-  <a href="/media/lake-study.mp4" data-air-lightbox
+  <a href="/media/lake-study.mp4" data-air-width="900" data-air-height="600" data-air-lightbox
      data-air-poster="/photographs/still-water.webp"
      data-air-caption="A minute by the lake">Play the lake study</a>
 </div>`, script: bind('film-example'),
@@ -367,6 +383,7 @@ export async function prepareLightboxLessons() {
   ]);
   return () => {
     AirImageLightbox.bind(byId('lake-photo'));
+    AirImageLightbox.bind(byId('forest-photo'), { panzoom: AirPanzoom, zoomButtons: false });
     AirImageLightbox.bind(byId('ridge-photo'), { panzoom: AirPanzoom, backdrop: 'white' });
     for (const id of ['lake-grid', 'film-example', 'frame-example']) AirLightbox.bind(byId(id));
     AirLightbox.bind(byId('note-example'), { closeButtonPosition: 'inside' });

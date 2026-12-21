@@ -18,13 +18,13 @@ export function viewerChoices(href: LinkTo): Section {
   return {
     id: 'choose-viewer', title: 'Choose a lightbox',
     html: `<ul class="viewer-choices">
-      <li><a href="${href('guide/lightbox/#image-only')}">Single photo</a><span>≈ 3.0 KB</span>
+      <li><a href="${href('guide/lightbox/#image-only')}">Single photo</a><span>≈ 3.1 KB</span>
         <p>Use AirImageLightbox for a photo with a text caption and a close button. It loads no gallery, media players or HTML content handlers.</p>
         <code>stillglide/lightbox-image</code></li>
       <li><a href="${href('guide/lightbox/#image-zoom')}">Single photo with zoom</a><span>≈ 14.6 KB</span>
         <p>Pass AirPanzoom to add pinch, wheel, drag and zoom buttons. The gallery stays out of the bundle.</p>
         <code>stillglide/lightbox-image</code> + <code>stillglide/panzoom</code></li>
-      <li><a href="${href('guide/lightbox/#mosaic')}">Full viewer</a><span>≈ 48.1 KB</span>
+      <li><a href="${href('guide/lightbox/#mosaic')}">Full viewer</a><span>≈ 48.8 KB</span>
         <p>Use AirLightbox for galleries, thumbnails, slideshows, HTML dialogs, video and frames. Turning controls off hides them but keeps their code in the bundle.</p>
         <code>stillglide/lightbox</code></li>
     </ul><p class="size-note">Approximate transfer sizes for JS and CSS together, bundled with Vite 8 for ES2022 and compressed with gzip. Images are excluded. Your build may differ.</p>`,
@@ -82,7 +82,11 @@ export function guide(slug: ModuleSlug, href: LinkTo): Page {
       { id: 'grouping', title: 'Group and caption slides', html: '<p>Give links an identical <code>data-air-lightbox</code> value to form a set. Pass <code>groupAttr</code> for a different attribute or <code>groupAll</code> to include every match. When selectors overlap, the most recently added matching binding supplies the options.</p><p>Use <code>data-air-caption</code> per slide or supply the viewer’s <code>caption</code> callback for shared captions. On a cover, set <code>data-air-cover</code> to the group name and <code>data-air-index</code> to the initial index, starting at zero.</p>' + links(href, [['api/lightbox/#groupAttr', 'Grouping options'], ['api/lightbox/#caption', 'Captions'], ['demos/photos/', 'Grouping demo']]) },
       { id: 'images', title: 'Images and gestures', html: '<p>Provide intrinsic width and height where available. Use responsive image sources when different viewport and pixel densities need different files. Drag a fitted image to browse or close. At a larger scale the gesture moves the photo within its bounds.</p>' + links(href, [['api/lightbox/#transition', 'Transitions and options'], ['demos/gestures/', 'Gesture controls']]) },
       { id: 'media', title: 'Hosted video and maps', html: '<p>Pass a URL for a supported video, MP3, PDF, map, or player. Set a type to override URL detection or load an iframe or an Ajax fragment. MP3 slides can show a poster above their playback controls. YouTube and Vimeo keep playback parameters from the link. Set frame item <code>params</code> to override them. Vimeo links can include a start time and the access hash supplied with an unlisted link. Google Maps links support a place, search term, coordinates, or a ready-to-embed map.</p>' + links(href, [['demos/media/', 'Media demos'], ['demos/dialogs/', 'HTML and focus']]) },
-      { id: 'frames', title: 'Iframe sizing and loading', html: '<p>Same-origin pages fit their content height by default. Pass <code>height</code> for a fixed frame or set <code>autosize: false</code> to use the layout height. Set <code>preload: false</code> to reveal the frame as soon as it mounts. PDFs show the frame and Open source link immediately. Generated <code>data:text/html</code> documents open in their own iframe and use the layout height.</p>' + links(href, [['demos/media/', 'Try the iframe settings']]) },
+      { id: 'frames', title: 'Iframe sizing and loading', html: '<p>Same-origin pages fit their content height by default. Pass <code>height</code> for a fixed frame or set <code>autosize: false</code> to use the layout height. Set <code>preload: false</code> to reveal the frame as soon as it mounts. PDFs show the frame and Open source link immediately. Generated <code>data:text/html</code> documents open in their own iframe and use the layout height.</p>' +
+        '<p>Set an initial PDF width and height in pixels. Drag the lower right corner to resize the frame. Use the expand button to toggle the largest available size. The PDF reader controls page zoom.</p>' +
+        code(`<a href="/media/field-notes.pdf" data-air-lightbox
+   data-air-width="960" data-air-height="720">Open PDF</a>`, 'xml') +
+        links(href, [['demos/media/', 'Try the iframe settings']]) },
       { id: 'plugins', title: 'Viewer panels and history', html: '<p>Arrange toolbar actions in three groups. Choose a filmstrip or classic rail, and control slideshow timing with <code>slideshow</code>. Set <code>hash</code> for numbered frame links or use <code>data-air-slide-slug</code> on a trigger to give a frame its own address.</p>' + links(href, [['api/lightbox/#toolbar', 'Toolbar and thumbnails'], ['api/lightbox/#hash', 'History option'], ['demos/history/', 'Shareable state']]) },
       { id: 'focus', title: 'Layout and focus', html: '<p>Keep a focusable trigger near the gallery. The viewer holds focus within the dialog, locks page scrolling, and restores focus on close. When the trigger will be removed, supply another connected element with <code>returnFocus</code>.</p>' + links(href, [['api/lightbox/#returnFocus', 'Focus restoration'], ['accessibility/#keyboard', 'Keyboard shortcuts']]) },
     ],

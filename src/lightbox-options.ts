@@ -43,6 +43,7 @@ export const airLightboxLabels = {
   play: 'Start slideshow', pause: 'Pause slideshow', fullscreen: 'Fullscreen', download: 'Download image',
   rotateLeft: 'Rotate left', rotateRight: 'Rotate right', flipX: 'Flip horizontally', flipY: 'Flip vertically',
   reset: 'Reset image',
+  expandDocument: 'Expand document',
 };
 
 export type AirLightboxLabels = typeof airLightboxLabels;

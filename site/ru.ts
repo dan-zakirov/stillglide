@@ -109,6 +109,7 @@ const messages: Record<string, string> = {
   "This content could not be loaded.": "Не удалось загрузить содержимое.",
   "No content to display.": "Нет данных для показа.",
   "Open source": "Открыть оригинал",
+  "Expand document": "Развернуть документ",
   "Caption": "Подпись",
   "Start slideshow": "Запустить показ",
   "Fullscreen": "На весь экран",

@@ -1,9 +1,12 @@
 import type { AirPanzoom } from './panzoom.js';
 import { imageIcon } from './icons.js';
+import { lockDocumentScroll, unlockDocumentScroll } from './lightbox-scroll.js';
 
 export interface AirImageLightboxOptions {
   backdrop?: 'dark' | 'blur' | 'white';
+  closeButtonStyle?: 'plain' | 'circle';
   panzoom?: typeof AirPanzoom;
+  zoomButtons?: boolean;
   labels?: Partial<Record<'viewer' | 'close' | 'zoomIn' | 'zoomOut' | 'error', string>>;
 }
 
@@ -58,16 +61,28 @@ export class AirImageLightbox {
       dialog.append(caption);
     }
 
+    // Keep controls above the visible corner, even when the photo is smaller than the stage.
+    const align = (spaceX: number, spaceY: number) => {
+      tools.style.insetInlineEnd = Math.max(0, spaceX / 2) + 'px';
+      tools.style.top = Math.max(0, spaceY / 2) + 'px';
+    };
+    const layout = new ResizeObserver(() => {
+      const content = stage.firstElementChild as HTMLElement;
+      align(stage.clientWidth - content.offsetWidth, stage.clientHeight - content.offsetHeight);
+      if (item.caption) dialog.style.setProperty('--air-image-gap', tools.style.top);
+    });
     let zoom: AirPanzoom | undefined;
     let closing = false;
     const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const destroy = () => {
       if (!dialog.isConnected) return;
+      layout.disconnect();
       zoom?.destroy();
       image.onload = image.onerror = null;
       image.removeAttribute('src');
       dialog.close();
       dialog.remove();
+      unlockDocumentScroll();
     };
     const close = () => {
       if (closing || !dialog.open) return;
@@ -86,7 +101,10 @@ export class AirImageLightbox {
       tools.append(control);
       return control;
     }
+    const Panzoom = options.panzoom;
+    const showZoomButtons = Panzoom && options.zoomButtons !== false;
     const dismiss = button('close', close);
+    dismiss.dataset.closeStyle = options.closeButtonStyle ?? (showZoomButtons ? 'circle' : 'plain');
     dismiss.autofocus = true;
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
     dialog.addEventListener('close', destroy, { once: true });
@@ -103,19 +121,33 @@ export class AirImageLightbox {
       message.setAttribute('role', 'alert');
       message.textContent = labels.error;
       stage.replaceChildren(message);
+      layout.observe(stage);
     };
-    const Panzoom = options.panzoom;
-    if (Panzoom) {
+    if (!Panzoom) {
+      image.onload = () => layout.observe(stage);
+    } else {
       image.onload = () => {
         if (!dialog.open || closing) return;
-        const out = button('zoomOut', () => zoom?.zoomOut());
-        const plus = button('zoomIn', () => zoom?.zoomIn());
-        tools.prepend(out, plus);
+        const out = showZoomButtons && button('zoomOut', () => zoom?.zoomOut());
+        const plus = showZoomButtons && button('zoomIn', () => zoom?.zoomIn());
+        if (out && plus) tools.prepend(out, plus);
         const update = (view: AirPanzoom) => {
-          out.disabled = !view.canZoomOut();
-          plus.disabled = !view.canZoomIn();
+          if (out && plus) {
+            out.disabled = !view.canZoomOut();
+            plus.disabled = !view.canZoomIn();
+          }
+          const { viewport, content } = view.getMetrics();
+          align(viewport.width - content.width * view.scale, viewport.height - content.height * view.scale);
         };
-        zoom = new Panzoom(stage, { on: { ready: update, afterTransform: update } });
+        zoom = new Panzoom(stage, {
+          click: false,
+          on: {
+            ready: update, afterTransform: update, refresh: update,
+            click(view, event) {
+              if (!outside) view.zoomTo(view.canZoomOut() ? 'fit' : Math.max(2, view.fullScale), { event });
+            },
+          },
+        });
       };
       dialog.addEventListener('keydown', event => {
         if (!zoom || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -126,6 +158,7 @@ export class AirImageLightbox {
         event.preventDefault();
       });
     }
+    lockDocumentScroll();
     document.body.append(dialog);
     dialog.showModal();
     image.src = item.src;

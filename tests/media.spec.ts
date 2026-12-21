@@ -25,7 +25,7 @@ test('preserves moved content and restores focus from a nested viewer', async ({
 });
 
 test('focus and in-content close follow the active HTML dialog', async ({ page }) => {
-  await page.goto('/v/0.1.2/demos/dialogs/');
+  await page.goto('/v/0.1.3/demos/dialogs/');
   const launcher = page.getByRole('link', { name: 'Open inline form' });
   await launcher.focus();
   await page.keyboard.press('Enter');
@@ -49,7 +49,7 @@ test('focus and in-content close follow the active HTML dialog', async ({ page }
 });
 
 test('an inline copy keeps its label association and does not edit the source field', async ({ page }) => {
-  await page.goto('/v/0.1.2/demos/dialogs/');
+  await page.goto('/v/0.1.3/demos/dialogs/');
   const launcher = page.getByRole('link', { name: 'Open a copy', exact: true });
   await launcher.waitFor();
   const original = page.locator('#field-form #field-observation');
@@ -91,6 +91,77 @@ test('loads only the requested HTML fragment and aborts work when closed', async
   await page.getByRole('link', { name: 'Open inline form' }).click();
   release();
   await expect(dialog.getByRole('heading', { name: 'Record an observation' })).toBeVisible();
+});
+
+test('players fit the video and support vertical drags without stealing the seek bar', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/v/0.1.3/demos/media/');
+  await page.route(/^https:\/\/(?:www\.youtube(?:-nocookie)?\.com|player\.vimeo\.com)\//, route =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Player</title>' }));
+  const dialog = page.locator('.air-lightbox[open]');
+  const client = await page.context().newCDPSession(page);
+  const drag = async (x: number, y: number, dy: number) => {
+    if (isMobile) {
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let i = 1; i <= 8; i++) {
+        await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + dy * i / 8 }] });
+      }
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } else {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y + dy, { steps: 8 });
+      await page.mouse.up();
+    }
+  };
+  for (const [name, aspect] of [['Play local video', 3 / 2], ['Open YouTube', 16 / 9], ['Open Vimeo', 16 / 9]] as const) {
+    await page.getByRole('link', { name, exact: true }).click();
+    const player = dialog.locator('video, iframe');
+    await expect(player).toBeVisible();
+    const box = (await player.boundingBox())!;
+    expect(box.width / box.height).toBeCloseTo(aspect, 2);
+    expect((await dialog.locator('.air-media').boundingBox())!.height).toBeCloseTo(box.height, 0);
+    if (name === 'Play local video') {
+      await drag(box.x + box.width / 2, box.y + box.height - 16, -150);
+      await expect(dialog).toBeVisible();
+      await drag(box.x + box.width * .35, box.y + box.height / 2, 170);
+    } else {
+      const source = (await dialog.getByRole('link', { name: 'Open source' }).boundingBox())!;
+      expect(source.y + source.height).toBeLessThan(box.y);
+      const grip = (await dialog.locator('.air-media-grip').boundingBox())!;
+      await drag(grip.x + grip.width / 2, grip.y + grip.height / 2, 170);
+    }
+    await expect(dialog).toHaveCount(0);
+  }
+});
+
+test('PDF dimensions adjust without replacing the document and remain inside the viewport', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('link', { name: 'Open PDF' }).click();
+  const dialog = page.locator('.air-lightbox[open]');
+  const frame = dialog.locator('iframe');
+  const original = await frame.elementHandle();
+  const before = (await frame.boundingBox())!;
+  const expand = dialog.getByRole('button', { name: 'Expand document' });
+  const corner = (await dialog.locator('.air-document-resize').boundingBox())!;
+  await page.mouse.move(corner.x + 16, corner.y + 16);
+  await page.mouse.down();
+  await page.mouse.move(corner.x - 16, corner.y - 36, { steps: 8 });
+  await page.mouse.up();
+  const resized = (await frame.boundingBox())!;
+  expect(resized.width).toBeCloseTo(before.width - 64, 0);
+  expect(resized.height).toBeCloseTo(before.height - 104, 0);
+  await expand.press('ArrowRight');
+  expect((await frame.boundingBox())!.width).toBeCloseTo(resized.width + 32, 0);
+  await expand.click();
+  await expect(expand).toHaveAttribute('aria-pressed', 'true');
+  const large = (await frame.boundingBox())!;
+  expect(large.height).toBeGreaterThan(resized.height);
+  expect(large.width).toBeGreaterThan(resized.width);
+  expect(large.y + large.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  await expand.click();
+  expect((await frame.boundingBox())!.height).toBeCloseTo(resized.height, 0);
+  expect(await original!.evaluate(el => el.isConnected)).toBe(true);
 });
 
 test('loads a local iframe and keeps the PDF source available before the frame responds', async ({ page }) => {
@@ -497,7 +568,7 @@ test('a gallery follows and updates the carousel that opened it', async ({ page 
 });
 
 test('a composition opened from a separate button restores that button', async ({ page }) => {
-  await page.goto('/v/0.1.2/demos/composition/');
+  await page.goto('/v/0.1.3/demos/composition/');
   const launcher = page.getByRole('button', { name: 'Open selected photograph' });
   await launcher.focus();
   await page.keyboard.press('Enter');
@@ -510,7 +581,7 @@ test('a composition opened from a separate button restores that button', async (
   await expect(launcher).toBeFocused();
 });
 test('the inline form can use its own Close without a generated button', async ({ page }) => {
-  await page.goto('/v/0.1.2/demos/dialogs/');
+  await page.goto('/v/0.1.3/demos/dialogs/');
   const launcher = page.getByRole('link', { name: 'Use the form’s Close' });
   await launcher.click();
   const dialog = page.getByRole('dialog');

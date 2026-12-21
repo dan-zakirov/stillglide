@@ -15,7 +15,7 @@ const instructions: Record<Exclude<Demo['slug'], 'carousel-cards'>, string> = {
   photos: 'Open the single image, or browse either gallery with arrow keys, swipes, and thumbnails. Try opening the first gallery from its cover or jump straight to the second frame.',
   gestures: 'Choose settings before opening any photograph. Swipe up or down at fit scale, then pinch to zoom and drag to pan. Set the slideshow to start on opening, or move its progress indicator from the toolbar to the active slide.',
   dialogs: 'Open a form or read the long note. On a touchscreen, scroll through the text. To close the window, swipe down at the top or up at the end.',
-  media: 'Open the local film, iframe, and PDF. In a gallery, the local film pauses on slide change and returns to the same position. Use Open source in the viewer when a provider embed fails.',
+  media: 'Drag the video or the handle above a frame down to close it. Open the original from the top left. For PDFs, drag the lower right corner to resize or press the expand button to fill the viewer. Focus that button and use the arrow keys for fine adjustments.',
   history: 'Open the second frame from its named URL. Change frames, then use Back or Forward and watch the current item follow browser history.',
   'carousel-layout': 'Resize the window to see the track change between three cards per page and one. Drag or use the arrows to browse either layout.',
   'carousel-data': 'Jump to a slide, insert or remove it, or start playback. To load more during a drag, enable Load near the end and drag forward from slide 62.',

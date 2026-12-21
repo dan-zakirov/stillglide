@@ -10,6 +10,7 @@ const paths = {
   previous: '<path d="m14 5-7 7 7 7"/>',
   thumbnails: '<rect x="3" y="7" width="5" height="10" rx="1"/><rect x="10" y="5" width="5" height="14" rx="1"/><rect x="17" y="7" width="4" height="10" rx="1"/>',
   expand: '<path d="M13 5h6v6m0-6-5 5M11 19H5v-6m0 6 5-5"/>',
+  external: '<path d="M14 4h6v6m0-6L10 14m0-9H5v14h14v-5"/>',
   play: '<path d="m9 5 10 7-10 7z"/>',
   pause: '<path d="M9 5v14m6-14v14"/>',
   download: '<path d="M12 4v11m-4-4 4 4 4-4M5 16v3h14v-3"/>',

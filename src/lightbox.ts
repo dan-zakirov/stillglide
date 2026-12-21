@@ -5,6 +5,7 @@ import { AirGalleryHistory, parseGalleryIndex, readGalleryHash } from './lightbo
 import { inferMediaType, isImage, mountMedia, observesLoading, thumbnailSource } from './lightbox-media.js';
 import type { AirImage, AirLightboxItem, AirMediaKind, AirMountedMedia, AirVideoPlayback } from './lightbox-media.js';
 import { airLightboxKeys, airLightboxLabels } from './lightbox-options.js';
+import { lockDocumentScroll, unlockDocumentScroll } from './lightbox-scroll.js';
 import type { AirLightboxAction, AirLightboxKeyAction, AirLightboxKeyboard, AirLightboxLabels, AirToolbarItem, AirToolbarOptions } from './lightbox-options.js';
 import { clamp, returnToThumbnail, thumbnailFrame, translate, tween } from './motion.js';
 import type { Point } from './motion.js';
@@ -203,36 +204,6 @@ function action(label: string, symbol: Parameters<typeof icon>[0], className = '
   button.title = label;
   button.innerHTML = icon(symbol);
   return button;
-}
-
-function lockDocumentScroll(): void {
-  const root = document.documentElement;
-  if (root.hasAttribute('data-air-scroll-locked')) return;
-  const bounds = root.getBoundingClientRect();
-  const bodyStyle = getComputedStyle(document.body);
-  const gutters = [
-    { edge: 'left', width: Math.max(0, bounds.left + scrollX), padding: bodyStyle.paddingLeft },
-    { edge: 'right', width: Math.max(0, innerWidth - bounds.right - scrollX), padding: bodyStyle.paddingRight },
-  ];
-  const compensated: string[] = [];
-  for (const { edge, width, padding } of gutters) {
-    root.style.setProperty(`--air-scrollbar-${edge}`, `${width}px`);
-    if (width > 0) {
-      document.body.style.setProperty(`--air-lock-padding-${edge}`, `${parseFloat(padding) + width}px`);
-      compensated.push(edge);
-    }
-  }
-  root.setAttribute('data-air-scroll-locked', compensated.join(' '));
-}
-
-function unlockDocumentScroll(): void {
-  const root = document.documentElement;
-  if (!root.hasAttribute('data-air-scroll-locked') || document.querySelector('.air-lightbox[open]')) return;
-  root.removeAttribute('data-air-scroll-locked');
-  for (const edge of ['left', 'right']) {
-    root.style.removeProperty(`--air-scrollbar-${edge}`);
-    document.body.style.removeProperty(`--air-lock-padding-${edge}`);
-  }
 }
 
 export class AirLightbox extends EventTarget {
@@ -1108,6 +1079,7 @@ export class AirLightbox extends EventTarget {
       loading: () => { if (this.hasMedia(media)) this.emitMedia('loading', media); },
       ready: () => report('load'), error: () => report('error'),
       title: this.labels.content, openSource: this.labels.openSource,
+      expandDocument: this.labels.expandDocument, dragToClose: this.options.dragToClose !== false,
       signal: this.mediaRequests.signal, active: this.canPlay(media),
       playback: item.type === 'video' ? {
         previous: this.videoPlayback.get(media.index),
@@ -1825,9 +1797,14 @@ export class AirLightbox extends EventTarget {
     }
     let panelTarget: Element | undefined;
     if (event.target instanceof Element && this.activeMedia?.contains(event.target)) {
-      if (!this.activeMedia.classList.contains('air-content-panel') || this.options.dragToClose === false
-        || event.pointerType !== 'touch' || !event.isPrimary || this.drag
-        || event.target.closest('a, button, input, select, textarea, label, summary, audio, video, iframe, [data-air-close], [contenteditable], [role="button"], [role="slider"]')) return;
+      if (this.options.dragToClose === false || !event.isPrimary || this.drag) return;
+      if (this.activeMedia.classList.contains('air-content-panel')) {
+        if (event.pointerType !== 'touch'
+          || event.target.closest('a, button, input, select, textarea, label, summary, audio, video, iframe, [data-air-close], [contenteditable], [role="button"], [role="slider"]')) return;
+      } else if (event.target instanceof HTMLVideoElement) {
+        // Leave the native transport controls and scrubber to the browser.
+        if (event.clientY >= event.target.getBoundingClientRect().bottom - 64) return;
+      } else if (!event.target.classList.contains('air-media-grip')) return;
       panelTarget = event.target;
     }
     if (event.target instanceof Element && event.target.closest('.air-content-close, .air-slide-caption')) return;
@@ -1882,6 +1859,10 @@ export class AirLightbox extends EventTarget {
         return;
       }
       drag.mode = this.scale > 1 ? 'pan' : Math.abs(dx) >= Math.abs(dy) ? 'horizontal' : 'vertical';
+      // Touch already has implicit capture, including inside the native video's shadow tree.
+      if (event.pointerType === 'mouse' && drag.panelTarget?.matches('video, .air-media-grip')) {
+        this.stage.setPointerCapture(event.pointerId);
+      }
       this.clearSlideshowTimer();
       this.stage.dataset.dragging = '';
     }

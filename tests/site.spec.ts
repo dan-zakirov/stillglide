@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const docs = '/v/0.1.2/';
+const docs = '/v/0.1.3/';
 
 test('the language choice reaches the home page, standalone examples and embedded notes', async ({ page }) => {
   await page.goto('/');
@@ -224,6 +224,65 @@ test('the image-only viewer opens independently, restores focus and supports opt
   await expect(page.locator('.air-lightbox[open]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('single photo controls follow the visible photo corner on resize and zoom', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(docs + 'guide/lightbox/?lang=ru#image-only');
+  const viewer = page.locator('.air-image-lightbox');
+  const close = viewer.locator('[autofocus]');
+  const photo = viewer.locator('img');
+  const aligned = () => expect.poll(() => viewer.evaluate(dialog => {
+    const image = dialog.querySelector('img')!.getBoundingClientRect();
+    const button = dialog.querySelector('button[autofocus]')!;
+    const mark = button.querySelector('path')!.getBoundingClientRect();
+    const hit = button.getBoundingClientRect();
+    const edge = dialog.querySelector('.air-image-stage')!.getBoundingClientRect();
+    return Math.abs(mark.right - Math.min(edge.right, image.right)) <= 2 &&
+      hit.bottom <= Math.max(edge.top, image.top) + 1 && hit.top >= 0 && hit.right <= innerWidth &&
+      !!document.elementFromPoint(hit.right - 2, hit.top + 22)?.closest('button') &&
+      !!document.elementFromPoint(innerWidth - 1, innerHeight / 2)?.closest('dialog');
+  })).toBe(true);
+
+  await page.locator('#lake-photo').click();
+  await expect(close).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await aligned();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await aligned();
+  await expect.poll(() => viewer.evaluate(dialog => Math.round(dialog.querySelector('p')!.getBoundingClientRect().top -
+    dialog.querySelector('img')!.getBoundingClientRect().bottom))).toBe(10);
+  await close.click();
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1920, height: 990 });
+  await page.locator('#forest-photo').click();
+  await expect(viewer.locator('button')).toHaveCount(1);
+  await expect(viewer.locator('.air-panzoom')).toBeVisible();
+  await aligned();
+  const width = async () => (await photo.boundingBox())!.width;
+  const fit = await width();
+  const caption = await viewer.locator('p').boundingBox();
+  await photo.click();
+  await expect.poll(width).toBeGreaterThan(fit * 1.9);
+  await aligned();
+  expect(await viewer.locator('p').boundingBox()).toEqual(caption);
+  await photo.click();
+  await expect.poll(width).toBeCloseTo(fit, 0);
+  if (isMobile) {
+    const client = await page.context().newCDPSession(page);
+    for (const [type, span] of [['touchStart', 35], ['touchMove', 66]] as const) {
+      await client.send('Input.dispatchTouchEvent', { type, touchPoints: [
+        { x: 195 - span, y: 420, id: 1 }, { x: 195 + span, y: 420, id: 2 },
+      ] });
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else await page.mouse.wheel(0, -120);
+  await expect.poll(width).toBeGreaterThan(fit + 20);
+  await page.keyboard.press('0');
+  await expect.poll(width).toBeCloseTo(fit, 0);
+  await page.keyboard.press('=');
+  await expect.poll(width).toBeGreaterThan(fit + 20);
+  await close.click();
+  await expect(viewer).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveAttribute('data-air-scroll-locked', /.*/);
 });
 
 test('cover headings have space and the source disclosure responds to the keyboard', async ({ page }) => {
