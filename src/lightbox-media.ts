@@ -1,4 +1,4 @@
-import { icon } from './icons.js';
+import { icon, pdfIcon } from './icons.js';
 
 export interface AirSlideBase {
   id?: string;
@@ -70,6 +70,12 @@ const isInlineDocumentUrl = (url: URL): boolean => /^data:text\/html(?:;[^,]*)?,
 
 function preloadsFrame(item: AirLightboxItem): boolean {
   return (item.type === 'iframe' || item.type === 'map') && item.preload !== false;
+}
+
+// iOS WebKit clips embedded PDFs, but fits pages in its top-level viewer.
+export function needsNativePdf(): boolean {
+  return /AppleWebKit/.test(navigator.userAgent) && (/iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 }
 
 export function observesLoading(item: AirLightboxItem): boolean {
@@ -184,6 +190,7 @@ interface MediaCallbacks {
   error(): void;
   title: string;
   openSource: string;
+  openPdf: string;
   expandDocument: string;
   dragToClose: boolean;
   signal: AbortSignal;
@@ -295,6 +302,37 @@ function addDocumentControls(host: HTMLElement, label: string, signal: AbortSign
   host.append(expand, corner);
 }
 
+function sourceLink(source: URL): HTMLAnchorElement {
+  const link = document.createElement('a');
+  link.href = source.href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+function showPdfLink(host: HTMLElement, item: AirFrame, label: string): void {
+  const source = webUrl(item.src);
+  let filename = source.pathname.split('/').pop() || '';
+  try { filename = decodeURIComponent(filename); } catch { /* Keep malformed escapes readable. */ }
+  host.classList.add('air-content-panel', 'air-pdf-panel');
+  host.innerHTML = pdfIcon;
+  const title = document.createElement('strong');
+  title.textContent = item.title || filename || 'PDF';
+  title.dir = 'auto';
+  host.append(title);
+  if (filename && filename !== title.textContent) {
+    const name = document.createElement('span');
+    name.className = 'air-pdf-name';
+    name.textContent = filename;
+    name.dir = 'auto';
+    host.append(name);
+  }
+  const link = sourceLink(source);
+  link.textContent = label;
+  link.insertAdjacentHTML('beforeend', icon('external'));
+  host.append(link);
+}
+
 export function mountMedia(item: Exclude<AirLightboxItem, AirImage>, host: HTMLElement, callbacks: MediaCallbacks): AirMountedMedia {
   const controller = new AbortController();
   const signal = AbortSignal.any([controller.signal, callbacks.signal]);
@@ -358,6 +396,9 @@ export function mountMedia(item: Exclude<AirLightboxItem, AirImage>, host: HTMLE
           ready();
         }).catch(error);
       }
+    } else if (item.type === 'pdf' && needsNativePdf()) {
+      showPdfLink(host, item, callbacks.openPdf);
+      ready();
     } else if (item.type === 'video') {
       const audio = isMp3(new URL(item.src, document.baseURI).pathname);
       const player = document.createElement(audio ? 'audio' : 'video');
@@ -480,11 +521,8 @@ export function mountMedia(item: Exclude<AirLightboxItem, AirImage>, host: HTMLE
       frame.src = address.href;
       host.append(frame);
       if (!inlineDocument) {
-        const link = document.createElement('a');
+        const link = sourceLink(source);
         link.className = 'air-button air-open-source';
-        link.href = source.href;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
         link.title = callbacks.openSource;
         link.setAttribute('aria-label', callbacks.openSource);
         link.innerHTML = icon('external');

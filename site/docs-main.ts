@@ -57,6 +57,7 @@ function resources(): Page {
     title: 'Changelog',
     description: 'Changes in each Stillglide release and the commands to install a saved package.',
     sections: [
+      { id: '0.1.4', title: '0.1.4', html: '<p>On iPhone and iPad, standalone PDF links open in the native viewer so pages fit the screen. In galleries, a document card lets you open the PDF in a new tab.</p><p>Opening and closing a lightbox now preserves the scroll position on pages that set overflow on the body.</p>' },
       { id: '0.1.3', title: '0.1.3', html: '<p>The single-photo viewer keeps the close button near the photo and supports zoom without a toolbar. Videos fit their aspect ratio. Drag down to dismiss a player, open the original from the top left or resize a PDF without reloading it.</p>' },
       { id: '0.1.2', title: '0.1.2', html: '<p>With the toolbar hidden, the close button moves smoothly as you zoom in and out. When you close a photo, the button and caption fade with the viewer controls.</p>' },
       { id: '0.1.1', title: '0.1.1', html: '<p>Zoomed photos now extend behind the controls. Panning stops at the edges of the viewer, and captions stay in place.</p><p>Right-to-left carousels now align the first slide with the right edge, keeping adjacent cards in view.</p>' },
@@ -70,7 +71,7 @@ function resources(): Page {
     sections: [
       { id: version, title: version, html: `<p class="related-links"><a href="${href('')}">Documentation</a><a href="${href('demos/')}">Examples</a><a href="${asset(`changelog/#${version}`)}">Release notes</a></p>
       <p class="related-links"><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${version}">npm</a><a href="${href('start/#browser')}">jsDelivr / UNPKG</a></p>` },
-      ...['0.1.2', '0.1.1', '0.1.0'].map(id => ({
+      ...['0.1.3', '0.1.2', '0.1.1', '0.1.0'].map(id => ({
         id, title: id, html: `<p class="related-links"><a href="${asset('changelog/#' + id)}">Release notes</a><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${id}">npm</a></p>`,
       })),
     ],

@@ -38,7 +38,9 @@
 .air-lightbox::backdrop { background: transparent; }
 .air-viewer-frame { position: absolute; inset: 0; }
 .air-viewer-frame:fullscreen { overflow: clip; }
-html[data-air-scroll-locked] { overflow: hidden; scrollbar-gutter: auto; }
+html[data-air-scroll-locked] { scrollbar-gutter: auto; }
+html[data-air-scroll-locked]:not([data-air-scroll-locked~="body"]) { overflow: hidden; }
+html[data-air-scroll-locked~="body"] body { overflow: hidden !important; }
 html[data-air-scroll-locked~="left"] body { padding-left: var(--air-lock-padding-left); }
 html[data-air-scroll-locked~="right"] body { padding-right: var(--air-lock-padding-right); }
 
@@ -178,6 +180,38 @@ html[data-air-scroll-locked~="right"] body { padding-right: var(--air-lock-paddi
   height: 100%;
   background: #000;
 }
+.air-media.air-pdf-panel {
+  width: min(360px, 100cqw);
+  max-width: calc(100vw - 40px);
+  max-height: var(--air-content-height);
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
+  padding: 32px 24px 24px;
+  border: 0;
+  border-radius: 22px;
+  color: #1b1f26;
+  box-shadow: 0 16px 48px rgb(0 0 0 / .18);
+}
+.air-pdf-panel > svg { justify-self: center; margin-bottom: 16px; }
+.air-pdf-panel strong { font-size: 20px; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere; text-wrap: balance; }
+.air-pdf-name { margin-top: 5px; font-size: 14px; color: #60656e; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.air-pdf-panel > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+  min-height: 50px;
+  padding: 12px 16px;
+  background: #1b1f26;
+  color: white;
+  border-radius: 13px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.air-pdf-panel > a:active { background: #383e48; }
+.air-pdf-panel > a:focus-visible { outline: 2px solid white; outline-offset: -5px; }
 .air-media[data-kind="pdf"] > iframe { height: min(var(--air-media-height, 76dvh), var(--air-frame-height)); }
 .air-media[data-kind="pdf"][data-expanded] { width: 100cqw; }
 .air-media[data-kind="pdf"][data-expanded] > iframe { height: var(--air-frame-height); }

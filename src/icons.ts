@@ -38,4 +38,10 @@ function svg(path: string): string {
 }
 
 export const icon = (name: keyof typeof paths) => svg(paths[name]);
+export const pdfIcon = `<svg width="56" height="60" viewBox="0 0 56 60" aria-hidden="true">
+  <path fill="#ffe4e2" d="M16 1h21l15 15v36a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7V8a7 7 0 0 1 7-7Z"/>
+  <path fill="#f79b98" d="M37 1v10a5 5 0 0 0 5 5h10Z"/>
+  <rect x="1" y="27" width="43" height="24" rx="5" fill="#cf3035"/>
+  <text x="22.5" y="44" text-anchor="middle" fill="white" font-size="13" font-weight="750">PDF</text>
+</svg>`;
 export const imageIcon = (name: keyof typeof imagePaths) => svg(imagePaths[name]);

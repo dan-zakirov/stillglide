@@ -25,7 +25,7 @@ test('preserves moved content and restores focus from a nested viewer', async ({
 });
 
 test('focus and in-content close follow the active HTML dialog', async ({ page }) => {
-  await page.goto('/v/0.1.3/demos/dialogs/');
+  await page.goto('/v/0.1.4/demos/dialogs/');
   const launcher = page.getByRole('link', { name: 'Open inline form' });
   await launcher.focus();
   await page.keyboard.press('Enter');
@@ -49,7 +49,7 @@ test('focus and in-content close follow the active HTML dialog', async ({ page }
 });
 
 test('an inline copy keeps its label association and does not edit the source field', async ({ page }) => {
-  await page.goto('/v/0.1.3/demos/dialogs/');
+  await page.goto('/v/0.1.4/demos/dialogs/');
   const launcher = page.getByRole('link', { name: 'Open a copy', exact: true });
   await launcher.waitFor();
   const original = page.locator('#field-form #field-observation');
@@ -95,7 +95,7 @@ test('loads only the requested HTML fragment and aborts work when closed', async
 
 test('players fit the video and support vertical drags without stealing the seek bar', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/v/0.1.3/demos/media/');
+  await page.goto('/v/0.1.4/demos/media/');
   await page.route(/^https:\/\/(?:www\.youtube(?:-nocookie)?\.com|player\.vimeo\.com)\//, route =>
     route.fulfill({ contentType: 'text/html', body: '<title>Player</title>' }));
   const dialog = page.locator('.air-lightbox[open]');
@@ -162,6 +162,50 @@ test('PDF dimensions adjust without replacing the document and remain inside the
   await expand.click();
   expect((await frame.boundingBox())!.height).toBeCloseTo(resized.height, 0);
   expect(await original!.evaluate(el => el.isConnected)).toBe(true);
+});
+
+test('iPhone Safari follows single PDF links directly and keeps the original URL', async ({ page }) => {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1' });
+  });
+  const link = page.getByRole('link', { name: 'Open PDF' });
+  await link.evaluate(el => el.setAttribute('href', '/media/field-notes.pdf?version=2#page=3'));
+  await page.route('**/media/field-notes.pdf*', route => route.fulfill({ contentType: 'text/html', body: 'Document' }));
+  await link.click();
+  await expect(page).toHaveURL(/\/media\/field-notes\.pdf\?version=2#page=3$/);
+  await page.goBack();
+  await expect(link).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('iPad desktop mode offers a PDF card inside a mixed gallery without preloading a frame', async ({ page }) => {
+  await page.evaluate(async () => {
+    Object.defineProperties(navigator, {
+      platform: { value: 'MacIntel' },
+      maxTouchPoints: { value: 5 },
+      userAgent: { value: 'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/26.2 Safari/605.1.15' },
+    });
+    const entry = '/src/lightbox.ts';
+    const { AirLightbox } = await import(entry);
+    AirLightbox.show([
+      { type: 'pdf', title: 'Field notes', src: '/media/Alpine%20field%20notes%20from%20the%20northern%20valley.pdf?rev=2' },
+      { type: 'html', src: '<p>Next slide</p>' },
+    ], { hash: false });
+  });
+  const dialog = page.getByRole('dialog');
+  const source = dialog.getByRole('link', { name: 'Open PDF' });
+  await expect(source).toBeVisible();
+  await expect(dialog.getByText('Field notes', { exact: true })).toBeVisible();
+  await expect(dialog.locator('.air-pdf-name')).toHaveText('Alpine field notes from the northern valley.pdf');
+  await expect(source).toHaveAttribute('href', /valley\.pdf\?rev=2$/);
+  await expect(source).toHaveAttribute('target', '_blank');
+  await page.setViewportSize({ width: 320, height: 568 });
+  const panel = dialog.locator('.air-pdf-panel');
+  await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  expect((await source.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(dialog.locator('iframe, .air-document-resize')).toHaveCount(0);
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog.getByText('Next slide')).toBeVisible();
 });
 
 test('loads a local iframe and keeps the PDF source available before the frame responds', async ({ page }) => {
@@ -568,7 +612,7 @@ test('a gallery follows and updates the carousel that opened it', async ({ page 
 });
 
 test('a composition opened from a separate button restores that button', async ({ page }) => {
-  await page.goto('/v/0.1.3/demos/composition/');
+  await page.goto('/v/0.1.4/demos/composition/');
   const launcher = page.getByRole('button', { name: 'Open selected photograph' });
   await launcher.focus();
   await page.keyboard.press('Enter');
@@ -581,7 +625,7 @@ test('a composition opened from a separate button restores that button', async (
   await expect(launcher).toBeFocused();
 });
 test('the inline form can use its own Close without a generated button', async ({ page }) => {
-  await page.goto('/v/0.1.3/demos/dialogs/');
+  await page.goto('/v/0.1.4/demos/dialogs/');
   const launcher = page.getByRole('link', { name: 'Use the form’s Close' });
   await launcher.click();
   const dialog = page.getByRole('dialog');

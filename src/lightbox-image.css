@@ -1,4 +1,6 @@
-html[data-air-scroll-locked] { overflow: hidden; scrollbar-gutter: auto; }
+html[data-air-scroll-locked] { scrollbar-gutter: auto; }
+html[data-air-scroll-locked]:not([data-air-scroll-locked~="body"]) { overflow: hidden; }
+html[data-air-scroll-locked~="body"] body { overflow: hidden !important; }
 html[data-air-scroll-locked~="left"] body { padding-left: var(--air-lock-padding-left); }
 html[data-air-scroll-locked~="right"] body { padding-right: var(--air-lock-padding-right); }
 

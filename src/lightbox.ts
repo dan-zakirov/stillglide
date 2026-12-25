@@ -2,7 +2,7 @@ import { AirCarousel } from './carousel.js';
 import type { AirCarouselChange, AirCarouselOptions, AirCarouselSlide, AirCarouselTransition } from './carousel.js';
 import { icon } from './icons.js';
 import { AirGalleryHistory, parseGalleryIndex, readGalleryHash } from './lightbox-hash.js';
-import { inferMediaType, isImage, mountMedia, observesLoading, thumbnailSource } from './lightbox-media.js';
+import { inferMediaType, isImage, mountMedia, needsNativePdf, observesLoading, thumbnailSource } from './lightbox-media.js';
 import type { AirImage, AirLightboxItem, AirMediaKind, AirMountedMedia, AirVideoPlayback } from './lightbox-media.js';
 import { airLightboxKeys, airLightboxLabels } from './lightbox-options.js';
 import { lockDocumentScroll, unlockDocumentScroll } from './lightbox-scroll.js';
@@ -281,6 +281,9 @@ export class AirLightbox extends EventTarget {
       const sync = options.sync?.container.contains(trigger) ? options.sync : undefined;
       const links = this.boundLinks(root, selector, { ...options, sync }, trigger, cover?.dataset.airCover);
       if (!links.length) continue;
+      if (links.length === 1 && links[0] === trigger && trigger instanceof HTMLAnchorElement
+        && trigger.dataset.airSrc === undefined && /^https?:$/.test(trigger.protocol)
+        && needsNativePdf() && fromLink(trigger).type === 'pdf') return;
       const startIndex = trigger.dataset.airIndex === undefined ? links.indexOf(trigger) : Number(trigger.dataset.airIndex);
       event.preventDefault();
       const viewer = this.fromNodes(links, {
@@ -855,8 +858,8 @@ export class AirLightbox extends EventTarget {
     }
     const frame = node('div', 'air-content-frame');
     const kind = content.dataset.kind;
-    if (kind === 'inline' || kind === 'html' || kind === 'ajax') {
-      frame.dataset.closePosition = this.options.closeButtonPosition ?? 'outside';
+    if (kind === 'inline' || kind === 'html' || kind === 'ajax' || (kind === 'pdf' && needsNativePdf())) {
+      frame.dataset.closePosition = this.options.closeButtonPosition ?? (kind === 'pdf' ? 'inside' : 'outside');
       const close = this.makeContentClose();
       // A fling inside the panel can suppress the next native click, even on the fixed close button.
       close.addEventListener('touchend', event => {
@@ -1079,6 +1082,7 @@ export class AirLightbox extends EventTarget {
       loading: () => { if (this.hasMedia(media)) this.emitMedia('loading', media); },
       ready: () => report('load'), error: () => report('error'),
       title: this.labels.content, openSource: this.labels.openSource,
+      openPdf: this.options.labels?.openSource ?? 'Open PDF',
       expandDocument: this.labels.expandDocument, dragToClose: this.options.dragToClose !== false,
       signal: this.mediaRequests.signal, active: this.canPlay(media),
       playback: item.type === 'video' ? {

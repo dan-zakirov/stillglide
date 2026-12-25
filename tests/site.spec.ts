@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const docs = '/v/0.1.3/';
+const docs = '/v/0.1.4/';
 
 test('the language choice reaches the home page, standalone examples and embedded notes', async ({ page }) => {
   await page.goto('/');
