@@ -1,4 +1,5 @@
 import './docs-integrations.css';
+import { downloadUrl } from './repository';
 import { copyLabel, siteIcon } from './docs-icons';
 import {
   angularFiles, reactCarousel, reactLightbox, typescriptFile, vanillaFiles,
@@ -59,16 +60,21 @@ function frameworkModules(id: string, href: LinkTo, code: Code, lightbox: Integr
   ], 'modules');
 }
 
+function starter(name: 'React' | 'Vue'): string {
+  return `<a class="site-button" href="${downloadUrl(name.toLowerCase())}">${siteIcon('download')} Download ${name} starter</a>
+    <p>Unzip the project, open its folder and run <code>npm install</code>, <code>npm run dev</code> to start the demo.</p>`;
+}
+
 export function integrationSections(href: LinkTo, asset: LinkTo, code: Code): Section[] {
   const platformTabs: Tab[] = [
     {
       id: 'react', title: 'React',
-      html: '<p>In a React + TypeScript project, attach Stillglide in an effect and release it in the effect’s cleanup.</p>' +
+      html: starter('React') + '<p>In a React + TypeScript project, attach Stillglide in an effect and release it in the effect’s cleanup.</p>' +
         frameworkModules('react', href, code, reactLightbox, reactCarousel),
     },
     {
       id: 'vue', title: 'Vue',
-      html: '<p>In a Vue 3 + TypeScript project, use template refs for the DOM elements and release the binding or instance when the view unmounts.</p>' +
+      html: starter('Vue') + '<p>In a Vue 3 + TypeScript project, use template refs for the DOM elements and release the binding or instance when the view unmounts.</p>' +
         frameworkModules('vue', href, code, vueLightbox, vueCarousel),
     },
     {
@@ -82,7 +88,9 @@ export function integrationSections(href: LinkTo, asset: LinkTo, code: Code): Se
     },
     {
       id: 'wordpress', title: 'WordPress',
-      html: '<h3>WordPress</h3><p>Copy <code>dist/style.css</code> and <code>dist/browser/index.mjs</code> from the same package release into the active theme’s <code>assets/stillglide/</code> directory. Save <code>gallery.mjs</code> beside them, add the PHP to your theme and paste the markup into a Custom HTML block. Upload the photos and update their URLs if you store them in the media library.</p>' + fileTabs('wordpress-lightbox', wordpressFiles, code),
+      html: `<a class="site-button" href="${downloadUrl('wordpress')}">${siteIcon('download')} Download WordPress plugin</a>
+        <p>Upload the ZIP in Plugins → Add Plugin. In the block editor, choose the Stillglide style for a Gallery block and link its images to media files.</p>` +
+        '<h3>Use a theme instead</h3><p>Copy <code>dist/style.css</code> and <code>dist/browser/index.mjs</code> from the same package release into the active theme’s <code>assets/stillglide/</code> directory. Save <code>gallery.mjs</code> beside them, add the PHP to your theme and paste the markup into a Custom HTML block. Upload the photos and update their URLs if you store them in the media library.</p>' + fileTabs('wordpress-lightbox', wordpressFiles, code),
     },
   ];
   const photographs = ['still-water.webp', 'still-water-small.webp', 'first-light.webp', 'first-light-small.webp'];

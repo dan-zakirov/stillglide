@@ -1,5 +1,6 @@
 import type { ModuleSlug } from './docs-routes';
 import { escapeHtml } from './docs-shared';
+import { downloadUrl } from './repository';
 import { integrationSections } from './docs-integrations';
 
 export type Section = { id: string; title: string; html: string; anchors?: Array<{ id: string; title: string }> };
@@ -53,6 +54,7 @@ ${photo}
       { id: 'install', title: 'Install from npm', html: code(`npm install ${__STILLGLIDE_NAME__}`, 'bash') +
         '<p>Import the stylesheet for each module you use. Choose <code>stillglide/style.css</code> when you use all three.</p>' +
         '<p class="related-links"><a href="#first-gallery">First photo with npm</a><a href="#browser">Use a CDN without a bundler</a></p>' },
+      { id: 'download', title: 'Browser download', html: `<p>The ZIP includes browser modules, styles and a working gallery. Serve the extracted folder over HTTP.</p><a class="site-button" href="${downloadUrl('browser')}">Download browser ZIP</a>` },
       { id: 'browser', title: 'Load from a CDN', html: '<p>Copy one example into your HTML and replace the two image paths. Keep the stylesheet and script on the same version.</p>' +
         '<h3>jsDelivr</h3>' + cdn('https://cdn.jsdelivr.net/npm') +
         '<h3>UNPKG</h3>' + cdn('https://unpkg.com') },

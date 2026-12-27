@@ -1,10 +1,11 @@
 import {
   AppWindow, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy,
-  Info, FileText, CodeXml, Film, Headphones, MapPin, Rows2, CircleAlert, PanelTop, FlipHorizontal, Pause, Play, RotateCw, Download, GalleryHorizontalEnd, Maximize, RotateCcw, Scan, ZoomIn, ZoomOut, createElement,
+  Info, FileText, CodeXml, Film, Headphones, MapPin, Rows2, Star, CircleAlert, PanelTop, FlipHorizontal, Pause, Play, RotateCw, Download, GalleryHorizontalEnd, Maximize, RotateCcw, Scan, ZoomIn, ZoomOut, createElement,
 } from 'lucide';
 
 const icons = {
   mark: Scan,
+  star: Star,
   'arrow-left': ArrowLeft,
   'arrow-right': ArrowRight,
   'arrow-up-right': ArrowUpRight,

@@ -1,15 +1,29 @@
 {
   "name": "stillglide",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "author": "Dan Zakirov",
-  "keywords": ["lightbox", "carousel", "panzoom", "gallery", "slider", "typescript", "touch"],
+  "keywords": [
+    "lightbox",
+    "carousel",
+    "panzoom",
+    "gallery",
+    "slider",
+    "typescript",
+    "touch",
+    "image-gallery",
+    "photo-gallery",
+    "pinch-zoom",
+    "vanilla-js",
+    "fancybox-alternative",
+    "zero-dependencies"
+  ],
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "type": "module",
   "license": "MIT",
-  "description": "A TypeScript lightbox, carousel, and panzoom library for the web.",
+  "description": "MIT-licensed lightbox, touch carousel and panzoom for JavaScript and TypeScript. Build photo galleries, video viewers and HTML dialogs with zero runtime dependencies.",
   "homepage": "https://dan-zakirov.github.io/stillglide/",
   "repository": {
     "type": "git",
@@ -71,12 +85,14 @@
     "test": "playwright test",
     "prepack": "npm run build:library",
     "candidate": "node scripts/candidate.mjs",
+    "downloads": "node --experimental-strip-types scripts/build-downloads.mjs",
     "serve:candidate": "node scripts/serve-candidate.mjs",
     "qa:browsers": "node scripts/browser-qa.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
+    "fflate": "0.8.4",
     "highlight.js": "11.12.0",
     "lightningcss": "1.33.0",
     "lucide": "1.89.0",

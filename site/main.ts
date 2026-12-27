@@ -2,6 +2,7 @@ import { AirLightbox } from 'stillglide/lightbox';
 import type { AirLightboxOptions } from 'stillglide/lightbox';
 import 'stillglide/lightbox.css';
 import './site.css';
+import { addRepositoryLinks } from './repository';
 import { initializePageLanguage } from './language';
 import { enableAccordions, enableMenus } from './docs-shared';
 import { addSiteIcons, copyLabel, styleSelects } from './docs-icons';
@@ -11,6 +12,7 @@ import { highlightCode } from './site-highlight';
 if (typeof __STILLGLIDE_VERSION__ !== 'undefined') {
   for (const label of document.querySelectorAll('[data-release]')) label.textContent = __STILLGLIDE_VERSION__;
 }
+addRepositoryLinks();
 await initializePageLanguage();
 addSiteIcons(document);
 styleSelects(document);
@@ -34,7 +36,10 @@ function viewerOptions(): AirLightboxOptions {
   };
 }
 
-AirLightbox.bind(document, viewerOptions);
+AirLightbox.bind(document, () => ({
+  ...viewerOptions(),
+  returnFocus: document.querySelector<HTMLElement>('.intro [data-air-cover]:focus') ?? undefined,
+}));
 enableShowcase();
 
 const source = document.querySelector<HTMLDetailsElement>('#source')!;

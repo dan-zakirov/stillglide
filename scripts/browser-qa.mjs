@@ -55,7 +55,7 @@ async function compactViewer(page) {
 async function modules(page) {
   await page.goto(new URL('examples/panzoom.html', base).href);
   assert(await page.locator('.air-panzoom').count() > 0);
-  await page.getByRole('link', { name: 'Stillglide', exact: true }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Stillglide', exact: true }).click();
   await page.waitForURL(base.href);
   await page.goto(new URL('examples/carousel.html', base).href);
   assert(await page.locator('.air-carousel').count() > 0);

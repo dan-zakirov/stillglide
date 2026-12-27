@@ -74,7 +74,7 @@ for (const [file, html] of pages) {
   await writeFile(target, html);
   // Keep old patch links usable without indexing duplicate documentation.
   if (!file.startsWith('v/') && !file.startsWith('ru/v/')) continue;
-  for (const patch of ['0.1.0', '0.1.1', '0.1.2', '0.1.3']) {
+  for (const patch of ['0.1.0', '0.1.1', '0.1.2', '0.1.3', '0.1.4']) {
     const previous = join(output, file.replace(`v/${version}/`, `v/${patch}/`));
     const path = root + file.replace(/index\.html$/, '');
     await mkdir(dirname(previous), { recursive: true });

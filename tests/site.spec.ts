@@ -1,11 +1,32 @@
 import { expect, test } from '@playwright/test';
 
-const docs = '/v/0.1.4/';
+const docs = '/v/0.1.5/';
+
+test('the homepage leads to a live gallery, migration guide and downloadable examples', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.site-header .repo-link').first()).toHaveAttribute('href', 'https://github.com/dan-zakirov/stillglide');
+  const cover = page.locator('.intro [data-air-cover]');
+  await cover.click();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(cover).toBeFocused();
+  await page.locator('.intro-links [href*="from-fancybox"]').click();
+  const second = page.locator('.migration-gallery [data-air-lightbox]').nth(1);
+  await second.click();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(second).toBeFocused();
+  await page.goto(docs + 'integrations/');
+  for (const name of ['react', 'vue', 'wordpress']) {
+    await page.locator(`[role="tab"][aria-controls="${name}"]`).click();
+    await expect(page.locator(`a[href$="/stillglide-${name}-0.1.5.zip"]`)).toBeVisible();
+  }
+});
 
 test('the language choice reaches the home page, standalone examples and embedded notes', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Русский' }).click();
-  await expect(page.locator('h1')).toHaveText('Фотографии в движении');
+  await expect(page.locator('h1')).toHaveText('Бесплатная альтернатива Fancybox');
   await page.getByRole('link', { name: 'Быстрый старт' }).click();
   await expect(page.locator('h1')).toHaveText('Быстрый старт');
   await page.locator('.wordmark').click();
@@ -28,7 +49,7 @@ test('the language choice reaches the home page, standalone examples and embedde
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('h2')).toHaveText('Still water');
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText('Give media room to move.');
+  await expect(page.locator('h1')).toHaveText('A free, open-source alternative to Fancybox');
 });
 
 test('dialog close is a bare icon outside or inside the panel, including nested and failed content', async ({ page }) => {

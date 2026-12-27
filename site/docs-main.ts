@@ -6,6 +6,8 @@ import { activateDemo, demoPage, enableSource, sourcePanel } from './docs-demos'
 import { accessibility, code, guide, integrations, quickStart } from './docs-guides';
 import type { LinkTo, Page } from './docs-guides';
 import { enableIntegrations } from './docs-integrations';
+import { addRepositoryLinks, downloadUrl } from './repository';
+import { migrationPage, bindMigrationGallery } from './migration';
 import { demos, modules } from './docs-routes';
 import { enableAccordions, enableMenus, escapeHtml } from './docs-shared';
 import { siteIcon } from './docs-icons';
@@ -36,6 +38,7 @@ const navGroups: readonly (readonly [string, readonly NavItem[]])[] = [
   ['API reference', moduleLinks('api')],
   ['Resources', [
     ['demos', 'Live examples', href('demos/')],
+    ['migration', 'Switch from Fancybox', href('from-fancybox/')],
     ['integrations', 'Integrations', href('integrations/')],
     ['accessibility', 'Accessibility', href('accessibility/')],
     ['changelog', 'Changelog', asset('changelog/')],
@@ -57,6 +60,7 @@ function resources(): Page {
     title: 'Changelog',
     description: 'Changes in each Stillglide release and the commands to install a saved package.',
     sections: [
+      { id: '0.1.5', title: '0.1.5', html: '<p>Download a browser build, a WordPress plugin or a React or Vue starter. The new guide compares four lightboxes and walks through a migration from Fancybox 5.</p>' },
       { id: '0.1.4', title: '0.1.4', html: '<p>On iPhone and iPad, standalone PDF links open in the native viewer so pages fit the screen. In galleries, a document card lets you open the PDF in a new tab.</p><p>Opening and closing a lightbox now preserves the scroll position on pages that set overflow on the body.</p>' },
       { id: '0.1.3', title: '0.1.3', html: '<p>The single-photo viewer keeps the close button near the photo and supports zoom without a toolbar. Videos fit their aspect ratio. Drag down to dismiss a player, open the original from the top left or resize a PDF without reloading it.</p>' },
       { id: '0.1.2', title: '0.1.2', html: '<p>With the toolbar hidden, the close button moves smoothly as you zoom in and out. When you close a photo, the button and caption fade with the viewer controls.</p>' },
@@ -70,8 +74,8 @@ function resources(): Page {
     description: 'Open the documentation and examples for a specific package version.',
     sections: [
       { id: version, title: version, html: `<p class="related-links"><a href="${href('')}">Documentation</a><a href="${href('demos/')}">Examples</a><a href="${asset(`changelog/#${version}`)}">Release notes</a></p>
-      <p class="related-links"><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${version}">npm</a><a href="${href('start/#browser')}">jsDelivr / UNPKG</a></p>` },
-      ...['0.1.3', '0.1.2', '0.1.1', '0.1.0'].map(id => ({
+      <p class="related-links"><a href="${downloadUrl('browser')}">Download browser ZIP</a><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${version}">npm</a><a href="${href('start/#browser')}">jsDelivr / UNPKG</a></p>` },
+      ...['0.1.4', '0.1.3', '0.1.2', '0.1.1', '0.1.0'].map(id => ({
         id, title: id, html: `<p class="related-links"><a href="${asset('changelog/#' + id)}">Release notes</a><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${id}">npm</a></p>`,
       })),
     ],
@@ -118,6 +122,7 @@ function choosePage(): Page {
     description: 'Try a scenario in the browser, inspect the settings, and take the source with you.',
     sections: modules.map(module => ({ id: module.slug, title: module.name, html: demoCards(module.slug, href, asset, true) })),
   };
+  if (route === 'migration') return migrationPage(href, asset);
   if (route === 'start') return quickStart(href);
   if (route === 'integrations') return integrations(href, asset);
   if (route === 'accessibility') return accessibility(href);
@@ -225,12 +230,14 @@ if (!siteRoot) {
     <aside class="page-toc"><h2>On this page</h2>${toc(page)}</aside>
   </div>`);
 }
+addRepositoryLinks();
 enableLanguageSwitch();
 russian?.localizePage();
 document.dispatchEvent(new Event('stillglide:render'));
 enableMenus();
 enableAccordions();
 if (route === 'integrations') enableIntegrations();
+if (route === 'migration') bindMigrationGallery();
 highlightCode();
 if (activeDemo) void activateDemo(activeDemo, base);
 if (bindLightboxExamples) bindLightboxExamples();
