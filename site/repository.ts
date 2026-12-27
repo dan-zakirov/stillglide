@@ -9,7 +9,7 @@ export function downloadUrl(name: string, version = __STILLGLIDE_VERSION__): str
 export function addRepositoryLinks(): void {
   for (const nav of document.querySelectorAll('.site-header nav')) {
     if (nav.querySelector('.repo-link')) continue;
-    nav.insertAdjacentHTML('beforeend', `<a class="repo-link" href="${repository}">GitHub ${siteIcon('star', 15)}<span data-stars></span></a>`);
+    nav.insertAdjacentHTML('beforeend', `<a class="repo-link" href="${repository}">GitHub <span class="repo-stars">${siteIcon('star', 16)}<span data-stars></span></span></a>`);
   }
   if (location.hostname === 'dan-zakirov.github.io') void showStars();
 }
