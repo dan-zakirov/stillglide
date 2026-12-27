@@ -119,6 +119,26 @@ try {
   await noScript.goto(docs + 'integrations/');
   assert.equal(await noScript.locator('[role=tabpanel]:visible').count(), await noScript.locator('[role=tabpanel]').count());
   await noScript.close();
+  const early = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  early.setDefaultTimeout(7500);
+  const locale = Promise.withResolvers();
+  await early.route('**/assets/ru-*.js', async route => {
+    await locale.promise;
+    await route.continue();
+  });
+  try {
+    await early.goto(base + 'ru/', { waitUntil: 'domcontentloaded' });
+    const cover = early.locator('.intro [data-air-cover]');
+    await cover.press('Enter');
+    await early.locator('dialog[open]').waitFor();
+    await early.keyboard.press('Escape');
+    await early.locator('dialog[open]').waitFor({ state: 'detached' });
+    assert(await cover.evaluate(el => el === document.activeElement));
+  } finally {
+    locale.resolve();
+    await early.waitForLoadState('load');
+    await early.close();
+  }
   for (const prefix of ['', 'ru/']) {
     await page.goto(base + prefix + 'v/' + version + '/from-fancybox/');
     const photo = page.locator('.migration-gallery [data-air-lightbox]').nth(1);

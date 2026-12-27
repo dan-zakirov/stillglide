@@ -12,13 +12,6 @@ import { highlightCode } from './site-highlight';
 if (typeof __STILLGLIDE_VERSION__ !== 'undefined') {
   for (const label of document.querySelectorAll('[data-release]')) label.textContent = __STILLGLIDE_VERSION__;
 }
-addRepositoryLinks();
-await initializePageLanguage();
-addSiteIcons(document);
-styleSelects(document);
-enableMenus();
-enableAccordions();
-
 const settings = document.querySelector<HTMLFormElement>('.settings')!;
 
 function viewerOptions(): AirLightboxOptions {
@@ -40,6 +33,12 @@ AirLightbox.bind(document, () => ({
   ...viewerOptions(),
   returnFocus: document.querySelector<HTMLElement>('.intro [data-air-cover]:focus') ?? undefined,
 }));
+addRepositoryLinks();
+await initializePageLanguage();
+addSiteIcons(document);
+styleSelects(document);
+enableMenus();
+enableAccordions();
 enableShowcase();
 
 const source = document.querySelector<HTMLDetailsElement>('#source')!;
