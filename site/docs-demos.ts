@@ -1,4 +1,3 @@
-import { npmVersion } from './repository';
 import type { Demo } from './docs-routes';
 import type { LinkTo, Page } from './docs-guides';
 import { code } from './docs-guides';
@@ -116,7 +115,7 @@ export function sourcePanel(demo: Demo): string {
     <summary>${siteIcon('chevron')} View and download source</summary>
     <div class="source-body" aria-live="polite">
       <p>Save all files beside index.html. Use the downloaded filenames without the <code>site/</code> prefix. Copy <code>photographs/</code> and <code>media/</code> from the <a href="https://github.com/dan-zakirov/stillglide/tree/dev/public">sample files</a> into the <code>public/</code> folder in that directory. Run these commands from the example directory.</p>
-        ${code(`npm install ${__STILLGLIDE_NAME__}@${npmVersion} lucide@1.89.0
+        ${code(`npm install ${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__} lucide@1.89.0
 npm install --save-dev --save-exact vite@8.4.2
 npx vite --host 127.0.0.1`, 'bash')}
       <div data-source-files="${paths}"><h3>index.html</h3>${code(bootstrap(demo), 'xml')}</div>

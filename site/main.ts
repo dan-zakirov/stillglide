@@ -29,10 +29,7 @@ function viewerOptions(): AirLightboxOptions {
   };
 }
 
-AirLightbox.bind(document, () => ({
-  ...viewerOptions(),
-  returnFocus: document.querySelector<HTMLElement>('.intro [data-air-cover]:focus') ?? undefined,
-}));
+AirLightbox.bind(document, viewerOptions);
 addRepositoryLinks();
 await initializePageLanguage();
 addSiteIcons(document);

@@ -5,12 +5,16 @@ const docs = '/v/0.1.5/';
 test('the homepage leads to a live gallery, migration guide and downloadable examples', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.site-header .repo-link').first()).toHaveAttribute('href', 'https://github.com/dan-zakirov/stillglide');
-  const cover = page.locator('.intro [data-air-cover]');
+  const cover = page.locator('#gallery-example [data-air-lightbox]').first();
   await cover.click();
   await expect(page.locator('dialog[open]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(cover).toBeFocused();
-  await page.locator('.intro-links [href*="from-fancybox"]').click();
+  await expect(page.locator('.intro')).not.toContainText('Fancybox');
+  await page.locator('.intro .primary-button').click();
+  const sections = page.locator('.mobile-sections summary');
+  if (await sections.isVisible()) await sections.click();
+  await page.locator('.doc-nav-list [href*="from-fancybox"]:visible').click();
   const second = page.locator('.migration-gallery [data-air-lightbox]').nth(1);
   await second.click();
   await expect(page.locator('dialog[open]')).toBeVisible();
@@ -26,7 +30,7 @@ test('the homepage leads to a live gallery, migration guide and downloadable exa
 test('the language choice reaches the home page, standalone examples and embedded notes', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Русский' }).click();
-  await expect(page.locator('h1')).toHaveText('Бесплатная альтернатива Fancybox');
+  await expect(page.locator('h1')).toHaveText('Фотографии в движении');
   await page.getByRole('link', { name: 'Быстрый старт' }).click();
   await expect(page.locator('h1')).toHaveText('Быстрый старт');
   await page.locator('.wordmark').click();
@@ -49,7 +53,7 @@ test('the language choice reaches the home page, standalone examples and embedde
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('h2')).toHaveText('Still water');
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText('A free, open-source alternative to Fancybox');
+  await expect(page.locator('h1')).toHaveText('Give media room to move.');
 });
 
 test('dialog close is a bare icon outside or inside the panel, including nested and failed content', async ({ page }) => {

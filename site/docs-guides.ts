@@ -1,6 +1,6 @@
 import type { ModuleSlug } from './docs-routes';
 import { escapeHtml } from './docs-shared';
-import { downloadUrl, npmVersion } from './repository';
+import { downloadUrl } from './repository';
 import { integrationSections } from './docs-integrations';
 
 export type Section = { id: string; title: string; html: string; anchors?: Array<{ id: string; title: string }> };
@@ -37,7 +37,7 @@ export function quickStart(href: LinkTo): Page {
   <img src="small.webp" alt="Evergreens reflected in a quiet lake">
 </a>`;
   const cdn = (host: string) => {
-    const dist = `${host}/${__STILLGLIDE_NAME__}@${npmVersion}/dist`;
+    const dist = `${host}/${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__}/dist`;
     return code(`<link rel="stylesheet" href="${dist}/style.css">
 
 ${photo}

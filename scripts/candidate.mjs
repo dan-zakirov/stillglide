@@ -83,7 +83,7 @@ async function checkBrowser(server, packagePaths) {
       await dialog.waitFor({ state: 'detached' });
     }
     await page.getByRole('button', { name: 'Русский' }).click();
-    await page.getByRole('heading', { name: 'Бесплатная альтернатива Fancybox' }).waitFor();
+    await page.getByRole('heading', { name: 'Фотографии в движении' }).waitFor();
     await page.goto(origin + sitePrefix + 'examples/media.html');
     await page.getByRole('heading', { name: 'Примеры медиа' }).waitFor();
     await page.goto(`${origin}${sitePrefix}v/${version}/demos/dialogs/`);

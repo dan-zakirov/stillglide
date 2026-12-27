@@ -120,7 +120,7 @@ try {
   assert.equal(await noScript.locator('[role=tabpanel]:visible').count(), await noScript.locator('[role=tabpanel]').count());
   await noScript.close();
   for (const [path, selector] of [
-    ['ru/', '.intro [data-air-cover]'],
+    ['ru/', '#gallery-example [data-air-lightbox]'],
     ['ru/v/' + version + '/from-fancybox/', '.migration-gallery [data-air-lightbox]'],
   ]) {
     const early = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });

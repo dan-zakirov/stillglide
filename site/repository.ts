@@ -2,9 +2,6 @@ import { siteIcon } from './docs-icons';
 
 export const repository = 'https://github.com/dan-zakirov/stillglide';
 
-// Keep examples on the last verified registry version until the CDN files are available.
-export const npmVersion = '0.1.4';
-
 export function downloadUrl(name: string, version = __STILLGLIDE_VERSION__): string {
   return `${repository}/releases/download/v${version}/stillglide-${name}-${version}.zip`;
 }

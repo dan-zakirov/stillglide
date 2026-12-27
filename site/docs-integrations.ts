@@ -1,5 +1,5 @@
 import './docs-integrations.css';
-import { downloadUrl, npmVersion } from './repository';
+import { downloadUrl } from './repository';
 import { copyLabel, siteIcon } from './docs-icons';
 import {
   angularFiles, reactCarousel, reactLightbox, typescriptFile, vanillaFiles,
@@ -100,7 +100,7 @@ export function integrationSections(href: LinkTo, asset: LinkTo, code: Code): Se
       title: 'Install from npm',
       html: '<p>Run this command from the root of your project to match the examples below.</p>' +
         `<div class="integration-code integration-command">
-          ${code(`npm install ${__STILLGLIDE_NAME__}@${npmVersion}`, 'bash')}${copyButton}
+          ${code(`npm install ${__STILLGLIDE_NAME__}@${__STILLGLIDE_VERSION__}`, 'bash')}${copyButton}
         </div>` +
         `<details class="source integration-assets"><summary>${siteIcon('chevron')} Download the sample photos</summary><div class="source-body"><p>Serve the files at <code>/photographs/</code>. With Vite, place them in <code>public/photographs/</code>.</p>
           <ul>${photographs.map(file => `<li><a href="${asset(`photographs/${file}`)}" download>${file}</a></li>`).join('')}</ul></div></details>`,

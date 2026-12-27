@@ -6,7 +6,7 @@ import { activateDemo, demoPage, enableSource, sourcePanel } from './docs-demos'
 import { accessibility, code, guide, integrations, quickStart } from './docs-guides';
 import type { LinkTo, Page } from './docs-guides';
 import { enableIntegrations } from './docs-integrations';
-import { addRepositoryLinks, downloadUrl, npmVersion } from './repository';
+import { addRepositoryLinks, downloadUrl } from './repository';
 import { migrationPage } from './migration';
 import { demos, modules } from './docs-routes';
 import { enableAccordions, enableMenus, escapeHtml } from './docs-shared';
@@ -74,7 +74,7 @@ function resources(): Page {
     description: 'Open the documentation and examples for a specific package version.',
     sections: [
       { id: version, title: version, html: `<p class="related-links"><a href="${href('')}">Documentation</a><a href="${href('demos/')}">Examples</a><a href="${asset(`changelog/#${version}`)}">Release notes</a></p>
-      <p class="related-links"><a href="${downloadUrl('browser')}">Download browser ZIP</a><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${npmVersion}">npm ${npmVersion}</a><a href="${href('start/#browser')}">jsDelivr / UNPKG ${npmVersion}</a></p>` },
+      <p class="related-links"><a href="${downloadUrl('browser')}">Download browser ZIP</a><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${version}">npm</a><a href="${href('start/#browser')}">jsDelivr / UNPKG</a></p>` },
       ...['0.1.4', '0.1.3', '0.1.2', '0.1.1', '0.1.0'].map(id => ({
         id, title: id, html: `<p class="related-links"><a href="${asset('changelog/#' + id)}">Release notes</a><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${id}">npm</a></p>`,
       })),

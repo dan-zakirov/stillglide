@@ -159,34 +159,15 @@ summary { cursor: pointer; }
 .site-header .repo-link { gap: 5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .repo-link [data-stars]:empty { display: none; }
 .repo-link .site-icon { color: #854326; fill: var(--peach); }
-.intro { padding-block: 52px 38px; }
+.intro { padding-block: 64px 44px; }
 .intro h1, .doc-heading h1, .home-modules h2, .doc-content h2 {
   margin: 0;
   font-family: var(--serif);
   font-weight: 400;
   letter-spacing: -.041em;
 }
-.intro h1 { font-size: clamp(2.5rem, 6.05vw, 5.25rem); line-height: 1.01; max-width: 23ch; text-wrap: balance; }
-.intro p { max-width: 67ch; margin: 18px 0 0; font-size: clamp(1rem, 1.4vw, 1.1875rem); line-height: 1.55; color: var(--muted); }
-.intro .site-actions { gap: 10px 12px; }
-.intro .plain-link { gap: 7px; padding-inline: 8px; text-decoration: none; }
-.intro-links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 20px; font-size: .875rem; color: var(--muted); }
-.intro-links a { text-decoration-color: #b6b4af; }
-.intro-links a:hover, .intro .plain-link:hover { color: var(--accent); text-decoration: underline; }
-@media (min-width: 1150px) {
-  .intro {
-    display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    align-content: center;
-    column-gap: 5%;
-    padding-block: 58px 52px;
-  }
-  .intro h1 { grid-row: span 3; align-self: center; font-size: clamp(4rem, 5.3vw, 4.65rem); }
-  :lang(en) .intro h1 { text-wrap: wrap; font-size: min(5vw, 4.3rem); }
-  .intro p { align-self: end; margin: 0; }
-  .intro .site-actions { align-self: center; margin-top: 16px; }
-  .intro-links { align-self: start; margin-top: 16px; }
-}
+.intro h1 { font-size: clamp(2.875rem, 6.25vw, 5.625rem); line-height: 1.01; max-width: 22ch; }
+.intro p { max-width: 56ch; margin: 16px 0 0; font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.55; color: var(--muted); }
 .site-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 23px; }
 .site-button {
   display: inline-flex;
@@ -944,12 +925,7 @@ summary::-webkit-details-marker { display: none; }
   .mobile-nav nav { display: grid; position: absolute; top: calc(100% + 6px); right: 0; min-width: min(230px, calc(100vw - 42px)); background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
   .mobile-nav nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; text-decoration: none; }
   .mobile-nav nav a:hover { background: var(--fog); }
-  .intro { padding-block: 32px 26px; }
-  .intro h1 { font-size: clamp(2.15rem, 9.65vw, 3.75rem); line-height: 1.06; }
-  .intro .site-actions { gap: 4px 8px; }
-  .intro .site-button { gap: 7px; padding-inline: 13px; }
-  .intro .plain-link { padding-inline: 0; }
-  .intro-links { margin-top: 8px; gap: 10px 18px; }
+  .intro { padding-block: 39px 28px; }
   .intro p { margin-top: 12px; }
   .site-actions { margin-top: 16px; gap: 4px 14px; }
   .examples, .module-grid { grid-template-columns: minmax(0, 1fr); gap: 17px; }
