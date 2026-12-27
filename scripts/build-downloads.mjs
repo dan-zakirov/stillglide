@@ -9,6 +9,8 @@ const { galleryMarkup, reactLightbox, reactCarousel, vueLightbox, vueCarousel } 
 const output = `dist/downloads/${version}`;
 await mkdir(output, { recursive: true });
 const license = await readFile('LICENSE');
+const tarball = `${name}-${version}.tgz`;
+const npmPackage = await readFile(`dist/candidate/${version}/${tarball}`);
 const photos = {};
 for (const name of ['still-water', 'first-light']) {
   for (const size of ['', '-small']) {
@@ -99,7 +101,7 @@ for (const framework of ['react', 'vue']) {
     'package.json': JSON.stringify({
       name: `stillglide-${framework}-starter`, private: true, type: 'module',
       scripts: { dev: 'vite', build: 'vite build', preview: 'vite preview' },
-      dependencies: { stillglide: version, ...(react ? { react: '19.3.1', 'react-dom': '19.3.1' } : { vue: '3.5.47' }) },
+      dependencies: { stillglide: `file:./${tarball}`, ...(react ? { react: '19.3.1', 'react-dom': '19.3.1' } : { vue: '3.5.47' }) },
       devDependencies: { vite: devDependencies.vite, [`@vitejs/plugin-${framework}`]: react ? '6.4.0' : '6.1.2' },
     }, null, 2) + '\n',
     'vite.config.js': `import plugin from '@vitejs/plugin-${framework}';\nexport default { plugins: [plugin()] };\n`,
@@ -121,9 +123,11 @@ ${react ? "createRoot(document.getElementById('app')!).render(<App />);" : "crea
   for (const [folder, components] of Object.entries({ gallery, carousel })) {
     for (const file of components) files[`src/${folder}/${file.name}`] = file.source + '\n';
   }
+  files[tarball] = npmPackage;
   files['README.md'] = `# Stillglide with ${react ? 'React' : 'Vue'}
 
 Run \`npm install\` and \`npm run dev\` with Node.js 22.12 or later.
+The project installs Stillglide from the included npm archive. Keep \`${tarball}\` next to \`package.json\`.
 Open the local address and switch between Gallery and Carousel.
 Each example lives in its own directory under \`src/\`. Run \`npm run build\` for production.
 `;

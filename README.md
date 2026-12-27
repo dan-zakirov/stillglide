@@ -46,14 +46,14 @@ Use `AirLightbox.bind(document, { backdrop: 'blur' })` for a blurred backdrop. T
 Use the markup above with this stylesheet and ES module. Keep both URLs on the same release.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/stillglide@0.1.5/dist/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/stillglide@0.1.4/dist/style.css">
 <script type="module">
-  import { AirLightbox } from 'https://cdn.jsdelivr.net/npm/stillglide@0.1.5/dist/browser/index.mjs';
+  import { AirLightbox } from 'https://cdn.jsdelivr.net/npm/stillglide@0.1.4/dist/browser/index.mjs';
   AirLightbox.bind(document);
 </script>
 ```
 
-UNPKG also serves the [JavaScript module](https://unpkg.com/stillglide@0.1.5/dist/browser/index.mjs) and [stylesheet](https://unpkg.com/stillglide@0.1.5/dist/style.css). Use either provider.
+UNPKG also serves the [JavaScript module](https://unpkg.com/stillglide@0.1.4/dist/browser/index.mjs) and [stylesheet](https://unpkg.com/stillglide@0.1.4/dist/style.css). Use either provider.
 
 ## Single images
 
