@@ -21,10 +21,10 @@ const asset: LinkTo = path => /^(versions|licenses|changelog)\//.test(path)
   ? docLink(base + path) : base + path;
 const href: LinkTo = path => docLink(asset(`v/${version}/${path}`));
 document.documentElement.lang = language;
-const [russian, bindLightboxExamples] = await Promise.all([
-  language === 'ru' ? import('./ru') : undefined,
-  route === 'guide:lightbox' ? prepareLightboxLessons() : undefined,
-]);
+const translations = language === 'ru' ? import('./ru') : undefined;
+// Published pages already contain localized HTML. Bind their controls immediately.
+const russian = siteRoot ? undefined : await translations;
+const bindLightboxExamples = route === 'guide:lightbox' ? await prepareLightboxLessons() : undefined;
 const activeDemo = demos.find(demo => route === `demo:${demo.slug}`);
 const sectionGroup = route.split(':')[0];
 
@@ -232,7 +232,8 @@ if (!siteRoot) {
 }
 addRepositoryLinks();
 enableLanguageSwitch();
-russian?.localizePage();
+if (siteRoot) void translations?.then(module => module.localizePage());
+else russian?.localizePage();
 document.dispatchEvent(new Event('stillglide:render'));
 enableMenus();
 enableAccordions();
