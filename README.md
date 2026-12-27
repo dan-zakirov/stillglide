@@ -6,8 +6,6 @@ Build a photo lightbox, a touch carousel or a zoomable image with plain JavaScri
 
 [![Stillglide single photo and Alpine lightbox gallery](https://dan-zakirov.github.io/stillglide/stillglide.jpg)](https://dan-zakirov.github.io/stillglide/)
 
-Looking for a free alternative to Fancybox? [Compare Stillglide, Fancybox, PhotoSwipe and GLightbox](https://dan-zakirov.github.io/stillglide/v/0.1.5/from-fancybox/) and try migrating a two-photo gallery while keeping your existing links.
-
 ## Download a working example
 
 | Download | First step |
@@ -17,6 +15,8 @@ Looking for a free alternative to Fancybox? [Compare Stillglide, Fancybox, Photo
 | [WordPress plugin](https://github.com/dan-zakirov/stillglide/releases/download/v0.1.5/stillglide-wordpress-0.1.5.zip) | Upload the ZIP in WordPress 6.5+, activate it, then choose the Stillglide style for a Gallery block linked to media files. |
 
 [Integration guides](https://dan-zakirov.github.io/stillglide/v/0.1.5/integrations/) also cover lifecycle cleanup, Angular and plain JavaScript.
+
+[Migrating from Fancybox to Stillglide](https://dan-zakirov.github.io/stillglide/v/0.1.5/from-fancybox/) shows how to reuse existing image links, transfer captions and check keyboard navigation.
 
 ## Install from npm
 

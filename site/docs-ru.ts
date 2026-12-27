@@ -1,6 +1,6 @@
 export const documentation: Record<string, string> = {
-  "A free Fancybox alternative": "Бесплатная альтернатива Fancybox",
-  "Compare Stillglide, Fancybox, PhotoSwipe and GLightbox. Move a two-photo gallery from Fancybox 5 to Stillglide and keep your existing image links.": "Сравните Stillglide, Fancybox, PhotoSwipe и GLightbox. Перенесите галерею из двух фотографий с Fancybox 5 на Stillglide, сохранив ссылки на снимки.",
+  "Migrating from Fancybox to Stillglide": "Переход с Fancybox на Stillglide",
+  "Start with the Lightbox module. A two-photo example shows how to keep your image links, transfer captions and test keyboard navigation.": "Начните с модуля Lightbox. На примере двух снимков покажем, как сохранить ссылки на фотографии, перенести подписи и проверить управление с клавиатуры.",
   "Try the gallery": "Попробуйте галерею",
   "Open either photo. Swipe or use the arrow keys to switch images. Press Escape to return to the thumbnail.": "Откройте любой снимок. Листайте фотографии свайпом или стрелками на клавиатуре. Нажмите Escape, чтобы вернуться к миниатюре.",
   "Start the migration": "Перейти к инструкции",
@@ -68,7 +68,7 @@ export const documentation: Record<string, string> = {
   "Sections": "Разделы",
   "Download a browser build, a WordPress plugin or a React or Vue starter. The new guide compares four lightboxes and walks through a migration from Fancybox 5.": "Готовы архивы для браузера, WordPress, React и Vue. В новом руководстве можно сравнить четыре лайтбокса и пройти путь от Fancybox 5 до рабочей галереи Stillglide.",
   "Download browser ZIP": "Скачать ZIP для браузера",
-  "Switch from Fancybox": "Переход с Fancybox",
+  "Migrating from Fancybox": "Переход с Fancybox",
   "On this page": "На странице",
   "Continue browsing": "Куда перейти",
   "Page not found": "Страница не найдена",

@@ -12,9 +12,11 @@ test('the homepage leads to a live gallery, migration guide and downloadable exa
   await expect(cover).toBeFocused();
   await expect(page.locator('.intro')).not.toContainText('Fancybox');
   await page.locator('.intro .primary-button').click();
+  await expect(page.locator('h1')).toHaveText('Quick start');
   const sections = page.locator('.mobile-sections summary');
   if (await sections.isVisible()) await sections.click();
   await page.locator('.doc-nav-list [href*="from-fancybox"]:visible').click();
+  await expect(page).toHaveTitle('Migrating from Fancybox to Stillglide');
   const second = page.locator('.migration-gallery [data-air-lightbox]').nth(1);
   await second.click();
   await expect(page.locator('dialog[open]')).toBeVisible();

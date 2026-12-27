@@ -38,7 +38,7 @@ const navGroups: readonly (readonly [string, readonly NavItem[]])[] = [
   ['API reference', moduleLinks('api')],
   ['Resources', [
     ['demos', 'Live examples', href('demos/')],
-    ['migration', 'Switch from Fancybox', href('from-fancybox/')],
+    ['migration', 'Migrating from Fancybox', href('from-fancybox/')],
     ['integrations', 'Integrations', href('integrations/')],
     ['accessibility', 'Accessibility', href('accessibility/')],
     ['changelog', 'Changelog', asset('changelog/')],
@@ -205,7 +205,8 @@ function toc(page: Page): string {
 
 if (!siteRoot) {
   const page = choosePage();
-  document.title = `${russian?.translate(page.title) ?? page.title} · Stillglide`;
+  const title = russian?.translate(page.title) ?? page.title;
+  document.title = title.endsWith('Stillglide') ? title : `${title} · Stillglide`;
   localizeLinks();
   document.body.insertAdjacentHTML('afterbegin', `
   <a class="skip-link" href="#main">Skip to content</a>

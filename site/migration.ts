@@ -13,8 +13,8 @@ export function migrationPage(href: LinkTo, asset: LinkTo): Page {
   <img src="lake-small.webp" alt="Lake at sunset">
 </a>`;
   return {
-    title: 'A free Fancybox alternative',
-    description: 'Compare Stillglide, Fancybox, PhotoSwipe and GLightbox. Move a two-photo gallery from Fancybox 5 to Stillglide and keep your existing image links.',
+    title: 'Migrating from Fancybox to Stillglide',
+    description: 'Start with the Lightbox module. A two-photo example shows how to keep your image links, transfer captions and test keyboard navigation.',
     sections: [
       {
         id: 'preview', title: 'Try the gallery',

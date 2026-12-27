@@ -217,7 +217,8 @@ function render({ lang, root, template, url, homepage, path, version, md, file }
   const [label, summary] = custom[route] ?? [];
   const topic = route.startsWith('demo:') && !/carousel|карусел|lightbox|лайтбокс|panzoom/i.test(heading)
     ? (route.includes('carousel') ? 'Carousel' : route.includes('panzoom') ? 'Panzoom' : 'Lightbox') + ' - ' : '';
-  const title = (label ?? topic + heading) + (path && route !== 'start' ? ' · Stillglide' : '');
+  const baseTitle = label ?? topic + heading;
+  const title = path && route !== 'start' && !baseTitle.endsWith('Stillglide') ? `${baseTitle} · Stillglide` : baseTitle;
   const description = summary ?? doc.querySelector('.doc-heading p')?.textContent.trim();
   doc.title = title;
   doc.querySelector('meta[name="description"]')?.remove();
