@@ -7,7 +7,7 @@ import { accessibility, code, guide, integrations, quickStart } from './docs-gui
 import type { LinkTo, Page } from './docs-guides';
 import { enableIntegrations } from './docs-integrations';
 import { addRepositoryLinks, downloadUrl, npmVersion } from './repository';
-import { migrationPage, bindMigrationGallery } from './migration';
+import { migrationPage } from './migration';
 import { demos, modules } from './docs-routes';
 import { enableAccordions, enableMenus, escapeHtml } from './docs-shared';
 import { siteIcon } from './docs-icons';
@@ -237,7 +237,6 @@ document.dispatchEvent(new Event('stillglide:render'));
 enableMenus();
 enableAccordions();
 if (route === 'integrations') enableIntegrations();
-if (route === 'migration') bindMigrationGallery();
 highlightCode();
 if (activeDemo) void activateDemo(activeDemo, base);
 if (bindLightboxExamples) bindLightboxExamples();

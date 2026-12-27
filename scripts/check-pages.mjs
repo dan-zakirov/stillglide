@@ -119,6 +119,18 @@ try {
   await noScript.goto(docs + 'integrations/');
   assert.equal(await noScript.locator('[role=tabpanel]:visible').count(), await noScript.locator('[role=tabpanel]').count());
   await noScript.close();
+  for (const prefix of ['', 'ru/']) {
+    await page.goto(base + prefix + 'v/' + version + '/from-fancybox/');
+    const photo = page.locator('.migration-gallery [data-air-lightbox]').nth(1);
+    await photo.click();
+    const gallery = page.locator('dialog.air-lightbox[open]');
+    await gallery.locator('.air-slide[data-current] img').last().waitFor();
+    assert(await gallery.evaluate(el => el.clientWidth >= innerWidth - 20 && el.clientHeight >= innerHeight - 20),
+      'The migration example must load the lightbox stylesheet');
+    await page.keyboard.press('Escape');
+    await gallery.waitFor({ state: 'detached' });
+    assert(await photo.evaluate(el => el === document.activeElement));
+  }
   await page.goto(docs + 'demos/photos/');
   await page.locator('[data-demo-source] summary').click();
   await page.locator('[data-download-index]').first().waitFor();

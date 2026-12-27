@@ -67,8 +67,3 @@ const unbind = AirLightbox.bind('[data-air-lightbox]');`)}`,
     ],
   };
 }
-
-export async function bindMigrationGallery(): Promise<void> {
-  const { AirLightbox } = await import('stillglide/lightbox');
-  AirLightbox.bind('.migration-gallery [data-air-lightbox]');
-}
