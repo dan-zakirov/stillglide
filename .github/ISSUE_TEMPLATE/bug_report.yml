@@ -5,7 +5,7 @@ body:
     id: version
     attributes:
       label: Stillglide version and installation method
-      placeholder: 0.1.5 via npm, browser ZIP, CDN or WordPress
+      placeholder: 0.1.6 via npm, browser ZIP, CDN or WordPress
     validations:
       required: true
   - type: input

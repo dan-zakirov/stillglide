@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const docs = '/v/0.1.5/';
+const docs = '/v/0.1.6/';
 
 test('the homepage leads to a live gallery, migration guide and downloadable examples', async ({ page }) => {
   await page.goto('/');
@@ -25,7 +25,7 @@ test('the homepage leads to a live gallery, migration guide and downloadable exa
   await page.goto(docs + 'integrations/');
   for (const name of ['react', 'vue', 'wordpress']) {
     await page.locator(`[role="tab"][aria-controls="${name}"]`).click();
-    await expect(page.locator(`a[href$="/stillglide-${name}-0.1.5.zip"]`)).toBeVisible();
+    await expect(page.locator(`a[href$="/stillglide-${name}-0.1.6.zip"]`)).toBeVisible();
   }
 });
 
@@ -240,8 +240,13 @@ test('the image-only viewer opens independently, restores focus and supports opt
   await expect(photo).toBeVisible();
   const before = await photo.boundingBox();
   const caption = await viewer.locator('p').boundingBox();
+  const tools = viewer.locator('.air-image-tools');
+  const panel = (await tools.boundingBox())!;
+  expect(panel.y).toBe(16);
+  expect(panel.x + panel.width).toBe(page.viewportSize()!.width - 16);
   await viewer.getByRole('button', { name: 'Увеличить' }).click();
   await expect.poll(async () => (await photo.boundingBox())!.width).toBeGreaterThan(before!.width + 20);
+  expect(await tools.boundingBox()).toEqual(panel);
   expect(await viewer.locator('p').boundingBox()).toEqual(caption);
   await page.keyboard.press('0');
   await expect.poll(async () => (await photo.boundingBox())!.width).toBeCloseTo(before!.width, 0);
@@ -253,12 +258,11 @@ test('the image-only viewer opens independently, restores focus and supports opt
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('single photo controls follow the visible photo corner on resize and zoom', async ({ page, isMobile }) => {
+test('a photo without zoom keeps its close button and caption at the image edges on resize', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(docs + 'guide/lightbox/?lang=ru#image-only');
   const viewer = page.locator('.air-image-lightbox');
   const close = viewer.locator('[autofocus]');
-  const photo = viewer.locator('img');
   const aligned = () => expect.poll(() => viewer.evaluate(dialog => {
     const image = dialog.querySelector('img')!.getBoundingClientRect();
     const button = dialog.querySelector('button[autofocus]')!;
@@ -279,17 +283,41 @@ test('single photo controls follow the visible photo corner on resize and zoom',
   await expect.poll(() => viewer.evaluate(dialog => Math.round(dialog.querySelector('p')!.getBoundingClientRect().top -
     dialog.querySelector('img')!.getBoundingClientRect().bottom))).toBe(10);
   await close.click();
-  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1920, height: 990 });
+});
+
+test('a zoomable photo centers off-axis clicks and keeps its controls fixed while panning', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const viewport = isMobile ? { width: 390, height: 844 } : { width: 1920, height: 992 };
+  await page.setViewportSize(viewport);
+  await page.goto(docs + 'guide/lightbox/?lang=ru#image-zoom');
   await page.locator('#forest-photo').click();
+  const viewer = page.locator('.air-image-lightbox');
+  const close = viewer.locator('[autofocus]');
+  const photo = viewer.locator('.air-panzoom img');
   await expect(viewer.locator('button')).toHaveCount(1);
-  await expect(viewer.locator('.air-panzoom')).toBeVisible();
-  await aligned();
+  await expect(photo).toBeVisible();
+  const corner = await close.boundingBox();
   const width = async () => (await photo.boundingBox())!.width;
   const fit = await width();
-  const caption = await viewer.locator('p').boundingBox();
-  await photo.click();
+  const caption = (await viewer.locator('p').boundingBox())!;
+  expect(caption.y + caption.height).toBeCloseTo(viewport.height - 16, 0);
+  const cx = viewport.width / 2;
+  const cy = viewport.height / 2;
+  await page.mouse.click(cx - 60, cy - 80);
   await expect.poll(width).toBeGreaterThan(fit * 1.9);
-  await aligned();
+  const zoomed = (await photo.boundingBox())!;
+  expect(Math.abs(zoomed.x + zoomed.width / 2 - cx)).toBeLessThan(1);
+  expect(Math.abs(zoomed.y + zoomed.height / 2 - cy)).toBeLessThan(1);
+  expect(await close.boundingBox()).toEqual(corner);
+  await page.mouse.move(cx - 120, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx + 120, cy + 180, { steps: 10 });
+  await expect.poll(async () => {
+    const box = (await photo.boundingBox())!;
+    return isMobile ? box.x : box.y;
+  }).toBeCloseTo(0, 0);
+  await page.mouse.up();
+  expect(await close.boundingBox()).toEqual(corner);
   expect(await viewer.locator('p').boundingBox()).toEqual(caption);
   await photo.click();
   await expect.poll(width).toBeCloseTo(fit, 0);

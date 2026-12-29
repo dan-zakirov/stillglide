@@ -62,7 +62,7 @@ const unbind = AirImageLightbox.bind(document.querySelector<HTMLElement>('#lake-
     },
     {
       id: 'image-zoom', title: 'Single photo with zoom',
-      intro: 'Open either photo. Click to zoom in and click again to fit. You can also pinch, use the mouse wheel or press + and -. Press 0 to reset.',
+      intro: 'Click anywhere on the photo to zoom in on its center. Click again to fit. Pinch or use the mouse wheel to zoom in on a detail. Use + and - to change the zoom level and 0 to reset.',
       html: `<div class="photo-zoom-pair">
   <a id="forest-photo" href="/photographs/low-cloud.webp" data-air-image
      data-air-caption="Among the pines">

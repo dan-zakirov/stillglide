@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Stillglide Gallery
  * Description: Choose the Stillglide style on a Gallery block and link its images to media files.
- * Version: 0.1.5
+ * Version: 0.1.6
  * Requires at least: 6.5
  * License: MIT
  * Author: Dan Zakirov

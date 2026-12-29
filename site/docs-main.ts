@@ -60,6 +60,7 @@ function resources(): Page {
     title: 'Changelog',
     description: 'Changes in each Stillglide release and the commands to install a saved package.',
     sections: [
+      { id: '0.1.6', title: '0.1.6', html: '<p>Click anywhere on a single photo to zoom in on its center. Panning stops at the image edges. The controls and caption stay in place as you zoom.</p>' },
       { id: '0.1.5', title: '0.1.5', html: '<p>Download a browser build, a WordPress plugin or a React or Vue starter. The new guide compares four lightboxes and walks through a migration from Fancybox 5.</p>' },
       { id: '0.1.4', title: '0.1.4', html: '<p>On iPhone and iPad, standalone PDF links open in the native viewer so pages fit the screen. In galleries, a document card lets you open the PDF in a new tab.</p><p>Opening and closing a lightbox now preserves the scroll position on pages that set overflow on the body.</p>' },
       { id: '0.1.3', title: '0.1.3', html: '<p>The single-photo viewer keeps the close button near the photo and supports zoom without a toolbar. Videos fit their aspect ratio. Drag down to dismiss a player, open the original from the top left or resize a PDF without reloading it.</p>' },
@@ -75,7 +76,7 @@ function resources(): Page {
     sections: [
       { id: version, title: version, html: `<p class="related-links"><a href="${href('')}">Documentation</a><a href="${href('demos/')}">Examples</a><a href="${asset(`changelog/#${version}`)}">Release notes</a></p>
       <p class="related-links"><a href="${downloadUrl('browser')}">Download browser ZIP</a><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${version}">npm</a><a href="${href('start/#browser')}">jsDelivr / UNPKG</a></p>` },
-      ...['0.1.4', '0.1.3', '0.1.2', '0.1.1', '0.1.0'].map(id => ({
+      ...['0.1.5', '0.1.4', '0.1.3', '0.1.2', '0.1.1', '0.1.0'].map(id => ({
         id, title: id, html: `<p class="related-links"><a href="${asset('changelog/#' + id)}">Release notes</a><a href="https://www.npmjs.com/package/${__STILLGLIDE_NAME__}/v/${id}">npm</a></p>`,
       })),
     ],
@@ -159,7 +160,7 @@ const viewer = AirImageLightbox.show({
   alt: 'Reflections on the lake',
   caption: 'Still water',
 }, { backdrop: 'blur', labels: { close: 'Close photo' } });`) +
-            `<p>For zoom, pass AirPanzoom as panzoom and import its CSS. Set zoomButtons to false to hide the zoom buttons and keep gestures and keyboard controls. The close button defaults to plain on its own and circle next to the zoom buttons. Set closeButtonStyle to plain or circle to override it.</p>
+            `<p>For zoom, pass AirPanzoom as panzoom and import its CSS. Set zoomButtons to false to hide the zoom buttons and keep gestures and keyboard controls. With zoom enabled, the controls stay in the top corner of the window. The close button defaults to circle with zoom and plain without it. Use closeButtonStyle to override it.</p>
             <p>Use <code>close()</code> for a normal dismissal or <code>destroy()</code> for immediate cleanup. The remaining tables describe AirLightbox.</p>
             <p><a href="${href('guide/lightbox/#choose-viewer')}">Choose a lightbox</a></p>`,
         }] : []),

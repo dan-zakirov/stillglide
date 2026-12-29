@@ -4,7 +4,7 @@ Small reproductions are especially useful for touch, focus and browser-specific 
 
 ## Reproduce a problem
 
-Start with a [live example](https://dan-zakirov.github.io/stillglide/v/0.1.5/demos/) or the [browser ZIP](https://github.com/dan-zakirov/stillglide/releases/latest). Include the markup, CSS and options needed to trigger the issue. For gestures, describe the direction, speed and timing. Say whether you used a physical device or emulation. Use public sample files and remove credentials and private URLs.
+Start with a [live example](https://dan-zakirov.github.io/stillglide/v/0.1.6/demos/) or the [browser ZIP](https://github.com/dan-zakirov/stillglide/releases/latest). Include the markup, CSS and options needed to trigger the issue. For gestures, describe the direction, speed and timing. Say whether you used a physical device or emulation. Use public sample files and remove credentials and private URLs.
 
 ## Work locally
 

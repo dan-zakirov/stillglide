@@ -61,14 +61,11 @@ export class AirImageLightbox {
       dialog.append(caption);
     }
 
-    // Keep controls above the visible corner, even when the photo is smaller than the stage.
-    const align = (spaceX: number, spaceY: number) => {
-      tools.style.insetInlineEnd = Math.max(0, spaceX / 2) + 'px';
-      tools.style.top = Math.max(0, spaceY / 2) + 'px';
-    };
+    // Only static images and error messages anchor their controls to the content.
     const layout = new ResizeObserver(() => {
       const content = stage.firstElementChild as HTMLElement;
-      align(stage.clientWidth - content.offsetWidth, stage.clientHeight - content.offsetHeight);
+      tools.style.insetInlineEnd = Math.max(0, (stage.clientWidth - content.offsetWidth) / 2) + 'px';
+      tools.style.top = Math.max(0, (stage.clientHeight - content.offsetHeight) / 2) + 'px';
       if (item.caption) dialog.style.setProperty('--air-image-gap', tools.style.top);
     });
     let zoom: AirPanzoom | undefined;
@@ -104,7 +101,7 @@ export class AirImageLightbox {
     const Panzoom = options.panzoom;
     const showZoomButtons = Panzoom && options.zoomButtons !== false;
     const dismiss = button('close', close);
-    dismiss.dataset.closeStyle = options.closeButtonStyle ?? (showZoomButtons ? 'circle' : 'plain');
+    dismiss.dataset.closeStyle = options.closeButtonStyle ?? (Panzoom ? 'circle' : 'plain');
     dismiss.autofocus = true;
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
     dialog.addEventListener('close', destroy, { once: true });
@@ -131,20 +128,21 @@ export class AirImageLightbox {
         const out = showZoomButtons && button('zoomOut', () => zoom?.zoomOut());
         const plus = showZoomButtons && button('zoomIn', () => zoom?.zoomIn());
         if (out && plus) tools.prepend(out, plus);
+        if (dismiss.dataset.closeStyle === 'circle') tools.classList.add('air-image-toolbar');
         const update = (view: AirPanzoom) => {
           if (out && plus) {
             out.disabled = !view.canZoomOut();
             plus.disabled = !view.canZoomIn();
           }
-          const { viewport, content } = view.getMetrics();
-          align(viewport.width - content.width * view.scale, viewport.height - content.height * view.scale);
         };
         zoom = new Panzoom(stage, {
           click: false,
+          rubberband: false,
+          bounce: false,
           on: {
             ready: update, afterTransform: update, refresh: update,
-            click(view, event) {
-              if (!outside) view.zoomTo(view.canZoomOut() ? 'fit' : Math.max(2, view.fullScale), { event });
+            click(view) {
+              if (!outside) view.zoomTo(view.canZoomOut() ? 'fit' : Math.max(2, view.fullScale));
             },
           },
         });

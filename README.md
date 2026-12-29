@@ -2,7 +2,7 @@
 
 Build a photo lightbox, a touch carousel or a zoomable image with plain JavaScript or TypeScript. Each module works on its own. Stillglide is MIT licensed and has no runtime dependencies.
 
-[Try the gallery](https://dan-zakirov.github.io/stillglide/) · [Examples](https://dan-zakirov.github.io/stillglide/v/0.1.5/demos/) · [Documentation](https://dan-zakirov.github.io/stillglide/v/0.1.5/) · [На русском](https://dan-zakirov.github.io/stillglide/ru/v/0.1.5/) · [npm](https://www.npmjs.com/package/stillglide)
+[Try the gallery](https://dan-zakirov.github.io/stillglide/) · [Examples](https://dan-zakirov.github.io/stillglide/v/0.1.6/demos/) · [Documentation](https://dan-zakirov.github.io/stillglide/v/0.1.6/) · [На русском](https://dan-zakirov.github.io/stillglide/ru/v/0.1.6/) · [npm](https://www.npmjs.com/package/stillglide)
 
 [![Stillglide single photo and Alpine lightbox gallery](https://dan-zakirov.github.io/stillglide/stillglide.jpg)](https://dan-zakirov.github.io/stillglide/)
 
@@ -10,13 +10,13 @@ Build a photo lightbox, a touch carousel or a zoomable image with plain JavaScri
 
 | Download | First step |
 | --- | --- |
-| [Browser ZIP](https://github.com/dan-zakirov/stillglide/releases/download/v0.1.5/stillglide-browser-0.1.5.zip) | Serve the extracted folder over HTTP and open `index.html`. |
-| [React](https://github.com/dan-zakirov/stillglide/releases/download/v0.1.5/stillglide-react-0.1.5.zip) or [Vue](https://github.com/dan-zakirov/stillglide/releases/download/v0.1.5/stillglide-vue-0.1.5.zip) | Run `npm install` and `npm run dev` with Node.js 22.12 or later. Try both Gallery and Carousel. |
-| [WordPress plugin](https://github.com/dan-zakirov/stillglide/releases/download/v0.1.5/stillglide-wordpress-0.1.5.zip) | Upload the ZIP in WordPress 6.5+, activate it, then choose the Stillglide style for a Gallery block linked to media files. |
+| [Browser ZIP](https://github.com/dan-zakirov/stillglide/releases/download/v0.1.6/stillglide-browser-0.1.6.zip) | Serve the extracted folder over HTTP and open `index.html`. |
+| [React](https://github.com/dan-zakirov/stillglide/releases/download/v0.1.6/stillglide-react-0.1.6.zip) or [Vue](https://github.com/dan-zakirov/stillglide/releases/download/v0.1.6/stillglide-vue-0.1.6.zip) | Run `npm install` and `npm run dev` with Node.js 22.12 or later. Try both Gallery and Carousel. |
+| [WordPress plugin](https://github.com/dan-zakirov/stillglide/releases/download/v0.1.6/stillglide-wordpress-0.1.6.zip) | Upload the ZIP in WordPress 6.5+, activate it, then choose the Stillglide style for a Gallery block linked to media files. |
 
-[Integration guides](https://dan-zakirov.github.io/stillglide/v/0.1.5/integrations/) also cover lifecycle cleanup, Angular and plain JavaScript.
+[Integration guides](https://dan-zakirov.github.io/stillglide/v/0.1.6/integrations/) also cover lifecycle cleanup, Angular and plain JavaScript.
 
-[Migrating from Fancybox to Stillglide](https://dan-zakirov.github.io/stillglide/v/0.1.5/from-fancybox/) shows how to reuse existing image links, transfer captions and check keyboard navigation.
+[Migrating from Fancybox to Stillglide](https://dan-zakirov.github.io/stillglide/v/0.1.6/from-fancybox/) shows how to reuse existing image links, transfer captions and check keyboard navigation.
 
 ## Install from npm
 
@@ -46,14 +46,14 @@ Use `AirLightbox.bind(document, { backdrop: 'blur' })` for a blurred backdrop. T
 Use the markup above with this stylesheet and ES module. Keep both URLs on the same release.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/stillglide@0.1.5/dist/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/stillglide@0.1.6/dist/style.css">
 <script type="module">
-  import { AirLightbox } from 'https://cdn.jsdelivr.net/npm/stillglide@0.1.5/dist/browser/index.mjs';
+  import { AirLightbox } from 'https://cdn.jsdelivr.net/npm/stillglide@0.1.6/dist/browser/index.mjs';
   AirLightbox.bind(document);
 </script>
 ```
 
-UNPKG also serves the [JavaScript module](https://unpkg.com/stillglide@0.1.5/dist/browser/index.mjs) and [stylesheet](https://unpkg.com/stillglide@0.1.5/dist/style.css). Use either provider.
+UNPKG also serves the [JavaScript module](https://unpkg.com/stillglide@0.1.6/dist/browser/index.mjs) and [stylesheet](https://unpkg.com/stillglide@0.1.6/dist/style.css). Use either provider.
 
 ## Single images
 
@@ -106,7 +106,7 @@ In a browser without a bundler, serve `dist/browser/index.mjs` as a JavaScript m
 
 ## Local development
 
-Clone this repository and use Node.js 22.12 or later. To install a local build in another project, run `npm pack` after `npm ci`, copy the archive into that project and run `npm install ./stillglide-0.1.5.tgz`.
+Clone this repository and use Node.js 22.12 or later. To install a local build in another project, run `npm pack` after `npm ci`, copy the archive into that project and run `npm install ./stillglide-0.1.6.tgz`.
 
 ```sh
 npm ci
@@ -120,12 +120,12 @@ npm run build:pages
 
 The Pages build uses Playwright Chromium to render English and Russian HTML in `dist/site/`, including localized metadata and a sitemap. The deployment workflow publishes this directory from `dev`.
 
-The candidate command creates a deterministic npm archive, a static site built from that archive, CDN files, and a checksum manifest in `dist/candidate/0.1.5/`.
+The candidate command creates a deterministic npm archive, a static site built from that archive, CDN files, and a checksum manifest in `dist/candidate/0.1.6/`.
 
 ```sh
 npm run serve:candidate
 npm run qa:browsers -- http://127.0.0.1:4174/preview/stillglide/
-node scripts/framework-qa.mjs dist/candidate/0.1.5/stillglide-0.1.5.tgz
+node scripts/framework-qa.mjs dist/candidate/0.1.6/stillglide-0.1.6.tgz
 ```
 
 The browser matrix uses installed Chrome and Edge plus the Playwright Firefox and WebKit engines. The framework check installs the archive into separate React, Vue, and Angular projects. The library is distributed under the MIT license.

@@ -83,7 +83,7 @@ test('demo navigation, thumbnails and long virtual set', async ({ page }) => {
 
 test('axis example fits whole slides and only changes height when requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/v/0.1.5/demos/carousel-layout/?lang=ru#axis-and-sizing');
+  await page.goto('/v/0.1.6/demos/carousel-layout/?lang=ru#axis-and-sizing');
   const demo = page.locator('#axis-and-sizing');
   const axis = demo.locator('[name="axis"]');
   const group = demo.locator('[name="group"]');
@@ -122,7 +122,7 @@ test('axis example fits whole slides and only changes height when requested', as
 });
 
 test('guide breakpoints change the page size at 560px in both directions', async ({ page }) => {
-  await page.goto('/v/0.1.5/guide/carousel/#multiple');
+  await page.goto('/v/0.1.6/guide/carousel/#multiple');
   const track = page.locator('#multiple-track');
   for (const width of [561, 560, 561]) {
     await page.setViewportSize({ width, height: 800 });
@@ -137,7 +137,7 @@ test('guide breakpoints change the page size at 560px in both directions', async
 });
 
 test('card examples are linked from the guide and expose independent controls and source', async ({ page }) => {
-  await page.goto('/v/0.1.5/guide/carousel/#responsive');
+  await page.goto('/v/0.1.6/guide/carousel/#responsive');
   const guideCards = page.getByRole('region', { name: 'City photo journal' });
   await expect(guideCards.getByRole('heading', { name: 'A second city in a puddle' })).toBeVisible();
   await page.getByRole('link', { name: 'More card carousels' }).click();
@@ -164,14 +164,14 @@ test('card examples are linked from the guide and expose independent controls an
 
   await page.getByText('View and download source', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'site/docs-card-carousels.ts' })).toBeVisible();
-  await page.goto('/v/0.1.5/demos/carousel-cards/?lang=ru#posts');
+  await page.goto('/v/0.1.6/demos/carousel-cards/?lang=ru#posts');
   const journal = page.getByRole('region', { name: 'Городской фотодневник' });
   await expect(journal.getByRole('heading', { name: 'Второй город в луже' })).toBeVisible();
   await expect(journal.getByText('35 мм')).toBeVisible();
 });
 
 test('keyboard navigation keeps focus when a carousel reaches either end', async ({ page }) => {
-  await page.goto('/v/0.1.5/demos/carousel-layout/');
+  await page.goto('/v/0.1.6/demos/carousel-layout/');
   const carousel = page.locator('#preview .inline-carousel');
   const next = carousel.locator('[data-air-next]');
   const previous = carousel.locator('[data-air-previous]');

@@ -25,7 +25,7 @@ test('preserves moved content and restores focus from a nested viewer', async ({
 });
 
 test('focus and in-content close follow the active HTML dialog', async ({ page }) => {
-  await page.goto('/v/0.1.5/demos/dialogs/');
+  await page.goto('/v/0.1.6/demos/dialogs/');
   const launcher = page.getByRole('link', { name: 'Open inline form' });
   await launcher.focus();
   await page.keyboard.press('Enter');
@@ -49,7 +49,7 @@ test('focus and in-content close follow the active HTML dialog', async ({ page }
 });
 
 test('an inline copy keeps its label association and does not edit the source field', async ({ page }) => {
-  await page.goto('/v/0.1.5/demos/dialogs/');
+  await page.goto('/v/0.1.6/demos/dialogs/');
   const launcher = page.getByRole('link', { name: 'Open a copy', exact: true });
   await launcher.waitFor();
   const original = page.locator('#field-form #field-observation');
@@ -95,7 +95,7 @@ test('loads only the requested HTML fragment and aborts work when closed', async
 
 test('players fit the video and support vertical drags without stealing the seek bar', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/v/0.1.5/demos/media/');
+  await page.goto('/v/0.1.6/demos/media/');
   await page.route(/^https:\/\/(?:www\.youtube(?:-nocookie)?\.com|player\.vimeo\.com)\//, route =>
     route.fulfill({ contentType: 'text/html', body: '<title>Player</title>' }));
   const dialog = page.locator('.air-lightbox[open]');
@@ -612,7 +612,7 @@ test('a gallery follows and updates the carousel that opened it', async ({ page 
 });
 
 test('a composition opened from a separate button restores that button', async ({ page }) => {
-  await page.goto('/v/0.1.5/demos/composition/');
+  await page.goto('/v/0.1.6/demos/composition/');
   const launcher = page.getByRole('button', { name: 'Open selected photograph' });
   await launcher.focus();
   await page.keyboard.press('Enter');
@@ -625,7 +625,7 @@ test('a composition opened from a separate button restores that button', async (
   await expect(launcher).toBeFocused();
 });
 test('the inline form can use its own Close without a generated button', async ({ page }) => {
-  await page.goto('/v/0.1.5/demos/dialogs/');
+  await page.goto('/v/0.1.6/demos/dialogs/');
   const launcher = page.getByRole('link', { name: 'Use the form’s Close' });
   await launcher.click();
   const dialog = page.getByRole('dialog');
